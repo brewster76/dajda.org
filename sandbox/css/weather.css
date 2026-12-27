@@ -34,7 +34,8 @@ td.month, td.head, td.year, td.noaa, th.month, th.head, th.year, th.noaa { paddi
 .prose h2 { font-size:1.6rem; } .prose h3 { font-size:1.2rem; margin-top:2rem; }
 .prose h3 small { display:block; margin:.15rem 0 0; font-size:.85rem; color:var(--muted); }
 .prose img { max-width:100%; height:auto; border-radius:6px; }
-.prose pre { background:var(--page); padding:.8rem; border-radius:6px; overflow-x:auto; }
+.prose pre { background:var(--page); padding:.8rem; border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.prose td { overflow-wrap:anywhere; }
 .footer { font-family:inherit; font-size:.8rem; color:var(--muted); }
 @media (max-width:767px) {
   .navbar-nav .nav-link { padding:.4rem .7rem; }
