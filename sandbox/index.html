@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>The weather in Royston, Hertfordshire</title>
     <!-- Bootstrap -->
-    <link href="css/bootstrap.min.css?v=1798390713" rel="stylesheet">
-    <link href="css/bootstrap-icons.min.css?v=1798390713" rel="stylesheet">
-    <link href="css/live.css?v=1798390713" rel="stylesheet">
-    <link href="css/weather.css?v=1798390713" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=1798390840" rel="stylesheet">
+    <link href="css/bootstrap-icons.min.css?v=1798390840" rel="stylesheet">
+    <link href="css/live.css?v=1798390840" rel="stylesheet">
+    <link href="css/weather.css?v=1798390840" rel="stylesheet">
     <script type="text/javascript">
     let locale = "en_GB";
     let jsLocale = locale.replace("_", "-").split(".")[0];
@@ -17,16 +17,6 @@
         var txt = document.createElement("textarea");
         txt.innerHTML = html;
         return txt.value;
-    }
-    function setToolboxVisibility(chartDiv, show) {
-        try {
-            let chart = charts[chartDiv.id];
-            chart.setOption({
-                toolbox: { show: show }
-            });
-        } catch(e) {
-            //not ready
-        }
     }
     let updateFunctions = [];
     </script>
@@ -182,7 +172,7 @@ updateFunctions.push(
     </div>
     <div class="col-6">
         <div class="infoLabel text-nowrap">Server uptime</div>
-        <div class="text-nowrap"><span id="stationInfoServerUptime">0d 0h 2m</span></div>
+        <div class="text-nowrap"><span id="stationInfoServerUptime">0d 0h 4m</span></div>
     </div>
 </div>
 
@@ -219,14 +209,14 @@ updateFunctions.push(
     }
 </script>
             <div class="row">
-                <div id="outTempChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
-                <div id="barometerChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
-                <div id="rainChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
-                <div id="outHumidityChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
-                <div id="windChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
-                <div id="windDirChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
-                <div id="radiationChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
-                <div id="sunshineChart" class="chart" onmouseover="setToolboxVisibility(this, true)" onmouseout="setToolboxVisibility(this, false)"></div>
+                <div id="outTempChart" class="chart"></div>
+                <div id="barometerChart" class="chart"></div>
+                <div id="rainChart" class="chart"></div>
+                <div id="outHumidityChart" class="chart"></div>
+                <div id="windChart" class="chart"></div>
+                <div id="windDirChart" class="chart"></div>
+                <div id="radiationChart" class="chart"></div>
+                <div id="sunshineChart" class="chart"></div>
             </div>
         </div>
     </div>
@@ -235,15 +225,15 @@ updateFunctions.push(
         <p>&copy; Ampelmann 2026</p>
     </footer></div>
 <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-<script src="js/jquery.min.js?v=1798390713"></script>
+<script src="js/jquery.min.js?v=1798390840"></script>
 <!-- Include all compiled plugins (below), or include individual files as needed -->
-<script src="js/bootstrap.bundle.min.js?v=1798390713"></script>
-<script src="js/units.js?v=1798390713"></script>
-<script src="js/echarts.min.js?v=1798390713"></script>
-<script src="js/luxon.min.js?v=1798390713"></script>
-<script src="js/gauges.js?v=1798390713"></script>
-<script src="js/site.js?v=1798390713"></script>
-<script src="js/lang.js?v=1798390713"></script>
-<script src="js/charts.js?v=1798390713"></script>
+<script src="js/bootstrap.bundle.min.js?v=1798390840"></script>
+<script src="js/units.js?v=1798390840"></script>
+<script src="js/echarts.min.js?v=1798390840"></script>
+<script src="js/luxon.min.js?v=1798390840"></script>
+<script src="js/gauges.js?v=1798390840"></script>
+<script src="js/site.js?v=1798390840"></script>
+<script src="js/lang.js?v=1798390840"></script>
+<script src="js/charts.js?v=1798390840"></script>
 </body>
 </html>

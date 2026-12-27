@@ -260,15 +260,6 @@ function getChartOption(seriesConfigs) {
         },
         color: colors,
         backgroundColor: backGroundColor,
-        toolbox: {
-            show: false,
-            top: 10,
-            feature: {
-                dataZoom: {
-                    yAxisIndex: "none"
-                }
-            }
-        },
         tooltip: getTooltip(seriesConfigs),
         xAxis: {
             show: true,
