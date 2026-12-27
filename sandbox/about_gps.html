@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The weather in Royston, Hertfordshire</title>
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/bootstrap-icons.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/live.css?v=1798385596" rel="stylesheet">
+    <link href="css/weather.css?v=1798385596" rel="stylesheet">
+    <script type="text/javascript">
+    let locale = "en_GB";
+    let jsLocale = locale.replace("_", "-").split(".")[0];
+    function decodeHtml(html) {
+        var txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        return txt.value;
+    }
+    function setToolboxVisibility(chartDiv, show) {
+        try {
+            let chart = charts[chartDiv.id];
+            chart.setOption({
+                toolbox: { show: show }
+            });
+        } catch(e) {
+            //not ready
+        }
+    }
+    let updateFunctions = [];
+    </script>
+</head>
+<body>
+<nav class="navbar sticky-top navbar-expand bg-dark" data-bs-theme="dark">
+    <div class="container-fluid">
+        <div class="d-none d-md-inline"><a class="navbar-brand" href="['https://en.wikipedia.org/wiki/Royston', '_Hertfordshire']">Royston, Hertfordshire</a></div>
+        <div class="navbar-collapse">
+            <ul id="navbarList" class="navbar-nav nav-fill d-flex justify-content-center col-8 col-md-auto">
+                <li class="nav-item">
+                    <a id="indexHtml" class="nav-link" href="index.html" title="" >
+                    <i class="bi-speedometer fs-2 d-inline d-md-none" title="The Weather"></i>
+                    <span class="d-none d-md-inline">The Weather</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="statsHtml" class="nav-link" href="stats.html" title="" >
+                    <i class="bi-clipboard2-pulse fs-2 d-inline d-md-none" title="Stats"></i>
+                    <span class="d-none d-md-inline">Stats</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="historyHtml" class="nav-link" href="history.html" title="" >
+                    <i class="bi-clipboard2-data fs-2 d-inline d-md-none" title="History"></i>
+                    <span class="d-none d-md-inline">History</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="newsHtml" class="nav-link" href="news.html" title="" >
+                    <i class="bi-chat-left-text fs-2 d-inline d-md-none" title="News"></i>
+                    <span class="d-none d-md-inline">News</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a id="aboutHtml" class="nav-link active dropdown-toggle" href="#" title="" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                    <i class="bi-info-circle fs-2 d-inline d-md-none" title="About"></i>
+                    <span class="d-none d-md-inline">About</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li><a id="aboutsiteHtml" class="dropdown-item" href="about.html" title="">
+                      About this site
+                      </a></li>
+                      <li><a id="gaugespageHtml" class="dropdown-item" href="about_gauges.html" title="">
+                      Gauges
+                      </a></li>
+                      <li><a id="gpspageHtml" class="dropdown-item" href="about_gps.html" title="">
+                      GPS
+                      </a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="navbar-text d-none d-lg-inline ms-auto">Last update <span id="lastUpdate">27 Dec 2026 14:35</span></div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid">
+    <div class="row">
+<div id="gaugePanel" class="col-md-6 col-lg-5 col-xl-4 col-xxl-3 d-md-block d-none">
+    <div class="row">
+        <div class="col-12 text-center">
+            <h1 class="currentConditions">Current Conditions</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outTempGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="barometerGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windDirGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outHumidityGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windSpeedGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windGustGauge" class="gauge"></div>
+        </div>
+    </div>
+    <!-- Station info -->
+    <div class="row mx-1">
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunrise fs-4" title="Sunrise"></i></div>
+    <div class="col-4"><div class="infoLabel">First light</div><span id="stationInfoFirstLight">07:26</span></div>
+    <div class="col-6"><div class="infoLabel">Sunrise</div><span id="stationInfoSunRise">08:07</span></div>
+</div>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunset fs-4" title="Sunset"></i></div>
+    <div class="col-4"><div class="infoLabel">Sunset</div><span id="stationInfoSunSet">15:54</span></div>
+    <div class="col-6"><div class="infoLabel">Last light</div><span id="stationInfoLastLight">16:36</span></div>
+</div>
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoFirstLight"), reportData.stationInfo.firstLight);
+        setInnerHTML(document.getElementById("stationInfoSunRise"), reportData.stationInfo.sunrise);
+        setInnerHTML(document.getElementById("stationInfoSunSet"), reportData.stationInfo.sunset);
+        setInnerHTML(document.getElementById("stationInfoLastLight"), reportData.stationInfo.lastLight);
+    }
+);
+</script>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-cloud-rain fs-4" title="Rainfall"></i>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Today</div>
+        <div class="text-nowrap"><span id="stationInfoDayRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">24h</div>
+        <div class="text-nowrap"><span id="stationInfo24hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Week</div>
+        <div class="text-nowrap"><span id="stationInfoWeekRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">72h</div>
+        <div class="text-nowrap"><span id="stationInfo72hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Month</div>
+        <div class="text-nowrap"><span id="stationInfoMonthRain">51.6 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">30 days</div>
+        <div class="text-nowrap"><span id="stationInfo30dayRain">58.2 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Year</div>
+        <div class="text-nowrap"><span id="stationInfoYearRain">480.4 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">365 days</div>
+        <div class="text-nowrap"><span id="stationInfo365DayRain">480.6 mm</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoDayRain"), reportData.stationInfo.dayRain);
+        setInnerHTML(document.getElementById("stationInfoWeekRain"), reportData.stationInfo.weekRain);
+        setInnerHTML(document.getElementById("stationInfoMonthRain"), reportData.stationInfo.monthRain);
+        setInnerHTML(document.getElementById("stationInfoYearRain"), reportData.stationInfo.yearRain);
+        setInnerHTML(document.getElementById("stationInfo24hrain"), reportData.stationInfo["24hRain"]);
+        setInnerHTML(document.getElementById("stationInfo72hrain"), reportData.stationInfo["72hRain"]);
+        setInnerHTML(document.getElementById("stationInfo30dayRain"), reportData.stationInfo["30dRain"]);
+        setInnerHTML(document.getElementById("stationInfo365DayRain"), reportData.stationInfo["365dRain"]);
+    }
+);
+</script><div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-clock-history fs-4" title="Uptime"></i>
+    </div>
+    <div class="col-10">
+        <div class="infoLabel">Uptime</div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Station</span><span id="stationInfoStationUptime">0 days, 0 hours, 0 minutes</span></div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Server</span><span id="stationInfoServerUptime">0 days, 0 hours, 1 minute</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoStationUptime"), reportData.stationInfo.stationUptime);
+        setInnerHTML(document.getElementById("stationInfoServerUptime"), reportData.stationInfo.stationOSUptime);
+    }
+);
+</script>    </div>
+</div>
+        <div id="mainPanel" class="col-md-6 col-lg-7 col-xl-8 col-xxl-9 mt-1"><article class="prose">
+<h2>Garmin Forerunner and Linux</h2>
+<p><i>Adventures connecting a Garmin Forerunner 305 to Linux, and on to Strava.</i></p>
+
+<h3>Step 1: Download data from the Garmin</h3>
+<p>To talk to my Garmin unit I used <a href="http://www.gpsbabel.org">gpsbabel</a>.</p> 
+<pre>gpsbabel -t -i garmin -f usb: -x track,pack,split,title="ACTIVE LOG # %Y%m%d" -o gpx,garminextensions -F outputfile.gpx</pre>
+<table class="table">
+<thead><tr>
+<th>Option</th><th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><code>-t</code></td><td>Download track information. GPS data is generally classed either as a track which is a collection of 
+position points each with its own date and time, a course which is a collection of position points usually spread out
+more sparsely than track points, or a waypoint which is a single position point.</td></tr>
+<tr><td><code>-i garmin</code></td><td>Input file format: Garmin serial/USB protocol</td></tr>
+<tr><td><code>-f usb:</code></td><td>Input file: USB port</td></tr>
+<tr><td><code>-x track,pack,split,title="ACTIVE LOG # %Y%m%d"</code></td><td>Invoke filter to split tracks apart and name them by the
+date they were recorded. This option still generates one output file contaiing the split data.</td></tr>
+<tr><td><code>-o gpx,garminextensions</code></td><td>Output in standard gpx format. Adding <code>garminextensions</code> downloads 
+nonstandard gps data as well, for example heartrate data.</td></tr>
+<tr><td><code>-F outputfile.gpx</code></td><td>Output file: save it as <code>outputfile.gpx</code></td></tr>
+</tbody>
+</table>
+
+<h3>Step 2: Split gpx file into separate track files</h3>
+<p>For this I used the <a href="http://www.gpsvisualizer.com/misc/split_logbook.txt">split_logbooks</a> perl script
+from <a href="http://www.gpsvisualizer.com">gpsvisualizer.com</a>.</p>
+
+<pre>split_logbooks outputfile.gpx /where/to/save/split/files</pre>
+<p>This should create a list of gpx files which are split by date, e.g.:</p>
+<pre>ACTIVE LOG # 20140608.gpx
+ACTIVE LOG # 20140610.gpx
+ACTIVE LOG # 20140622.gpx
+ACTIVE LOG # 20140624.gpx
+ACTIVE LOG # 20140626.gpx
+ACTIVE LOG # 20140703.gpx
+</pre> 
+
+<h3>Step 3: Filter out the new stuff</h3>
+<p>I don't get around to deleting tracks on the garmin very frequently, so most of the files generated will be ones 
+I've already downloaded. This shell script performs steps 1 and 2 and only saves new files into an archive directory. The script
+also allows you to execute commands on only the new files.</p>
+<pre>#!/bin/bash
+
+DOWNLOAD_DIR="/home/nick/gps/download/"
+ARCHIVE_DIR="/home/nick/gps/archive/"
+GPS_SPLIT="/home/nick/gps/split_logbooks"
+
+gpsbabel -t -i garmin -f usb: -x track,pack,split,title="ACTIVE LOG # %Y%m%d" -o gpx,garminextensions -F outputfile.gpx
+$GPS_SPLIT outputfile.gpx $DOWNLOAD_DIR
+
+for FILE_PATH in $DOWNLOAD_DIR*.gpx; do
+    FILENAME=${FILE_PATH#$DOWNLOAD_DIR}
+
+    if [[ ! -f $ARCHIVE_DIR$FILENAME ]]; then
+        echo "Found new activity: $FILENAME"
+        
+        #
+        # If you want to do something to the new files,
+        # you can do it here. The new filename is stored
+        # in the variable "$FILE_PATH" 
+        #        
+
+        mv "$FILE_PATH" $ARCHIVE_DIR
+    else
+        echo "Ignoring repeat activity: $FILENAME"
+        rm "$FILE_PATH"
+    fi
+done</pre>
+
+<h3>Step 4: Upload new gpx files to Strava</h3>
+<p>This requires a little setup work, but once you have done this everything is pretty straight forward.
+You need to have python installed along with the <a href="https://github.com/hozn/stravalib">stravalib</a> python library.</p>
+
+<h4>Step 4.1: Become a Strava developer</h4> 
+<p>To upload gpx files outside of the usual web interface you first have to let Strava get to know you
+better. This is done by applying for an API key here: <a href="http://www.strava.com/developers">www.strava.com/developers</a></p>
+<p>As part of the request process you will need to describe your application, e.g. "GPX upload tool", and provide an authorization
+callback domain. Applications which use the Strava API have to seek user authorisation from Strava the first time they are used and the
+mandatory "authorization callback domain" field is the website it points your browser to once this process is complete. For our 
+purposes here it just needs to be the name of a real website, e.g. www.dajda.net.</p>
+<p>Once you have submitted an application Strava will send you two (very long) API keys: a public access token and a client
+secret token, and also a client ID. Make a note of all these.</p>
+
+<h4>Step 4.2: First time authorization</h4>
+<p>Insert your client ID (the short number) and the authorization callback domain you used 
+into the following script and run it (<code>python strava_script_1.py</code>)</p>
+<pre>
+from stravalib import Client
+
+MY_STRAVA_CLIENT_ID =           Your Strava client ID
+AUTHORIZATION_CALLBACK_DOMAIN = "Your authorization callback domain here, in quotes, in the form http://my.callback.domin"
+
+client = Client()
+url = client.authorization_url(client_id=MY_STRAVA_CLIENT_ID, redirect_uri=AUTHORIZATION_CALLBACK_DOMAIN, scope='view_private,write')
+
+print url
+
+print url 
+</pre>
+<p>This will return a url. Enter this in your browser and it will ask you to confirm you want to grant your application access to your
+account data. Once you have OKed this, it will redirect you to the authorization callback domain page you entered.
+In the new URL in the address bar will be something line <code>?state=&code=[a long alphanumeric string]</code>. This is a temporary
+authorization string. Make a note of this and enter it into the following python script:</p>
+<pre>
+from stravalib import Client
+
+BROWSER_CODE=             "The string you just noted, in quotes"
+MY_STRAVA_CLIENT_ID =     Your Strava client ID
+MY_STRAVA_CLIENT_SECRET = "The secret access token Strava gave you, in quotes"
+
+client = Client()
+access_token = client.exchange_code_for_token(client_id=MY_STRAVA_CLIENT_ID, client_secret=MY_STRAVA_CLIENT_SECRET, code=BROWSER_CODE)
+
+print access_token
+</pre>
+<p>This exchanges your temporary authorization string for a permanent one which your application can use until you go into
+Strava and revoke access to the application. Make a note of this string.</p> 
+
+<h4>Step 4.3: Upload it to Strava</h4>
+<p>The python script below uploads a gpx file to your Strava account using the permanent authorization string from step 4.2.</p>
+<p>Specify the gpx filename on the command line and don't forget to insert the permanent authorization string into the code. 
+It will set the activity as private by default. This is useful if you want to filter out commuting and regular training activities.
+Alternatively just set <code>PRIVATE_BY_DEFAULT</code> to <code>False</code> to make everything public.</p>
+
+<pre>
+from stravalib import Client
+import sys
+import smtplib
+
+# Strava access token
+STORED_ACCESS_TOKEN = "Put the permanent access token here, in quotes"
+
+# Whether to make private by default
+PRIVATE_BY_DEFAULT = True
+
+# Interpret command line
+try:
+    ACTIVITY_FILE_NAME = sys.argv[1]
+except:
+    print "Usage: %s FILE" % sys.argv[0]
+    sys.exit(1)
+
+# Conect to Strava
+client = Client(access_token=STORED_ACCESS_TOKEN)
+
+upload_worked = False
+
+print "Uploading '%s'" % ACTIVITY_FILE_NAME
+activity_file = open(ACTIVITY_FILE_NAME, 'r')
+
+try:
+    upload = client.upload_activity(activity_file, "gpx")
+except:
+    summary = "client.upload_activity - upload failed"
+else:
+    try:
+        activity = upload.wait(timeout=60)
+    except:
+        summary = "Activity upload failed"
+    else:
+        summary = "Successfully uploaded activity: \n"
+        summary += "   %s: %s\n\n" % (ACTIVITY_FILE_NAME, activity.name)
+
+        # Mark it as private?
+        if PRIVATE_BY_DEFAULT is True:
+            try:
+                client.update_activity(activity.id, private=True)
+            except:
+                summary += "Note: Could not set activity to private\n\n"
+
+        # Report some summary info        
+        activity_detailed = client.get_activity(activity.id)
+
+        summary += "Moving time:    %s\n" % activity_detailed.moving_time
+        summary += "Distance:       %.1f miles\n" % (activity_detailed.distance / 1609.34)
+        summary += "Elevation gain: %d m\n" % int(activity_detailed.total_elevation_gain)
+        summary += "Average speed:  %.1f miles/hour\n" % (activity_detailed.average_speed * 2.2369)
+        summary += "Max speed:      %.1f miles/hour\n" % (activity_detailed.max_speed * 2.2369)
+
+print summary
+
+# Do we need to signal bad news?
+if upload_worked == False:
+    sys.exit(1)</pre>
+
+<h3>Step 5: Putting it all together</h3>
+<p><b>Coming soon:</b> How to combine all of the above so activities are automatically read from the Forerunner
+and uploaded to Strava when the Forerunner is plugged into its USB dock.</p>
+        </article></div>
+    </div>
+    <hr>
+    <footer>
+        <p>&copy; Ampelmann 2026</p>
+    </footer></div>
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="js/jquery.min.js?v=1798385596"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script src="js/bootstrap.bundle.min.js?v=1798385596"></script>
+<script src="js/units.js?v=1798385596"></script>
+<script src="js/echarts.min.js?v=1798385596"></script>
+<script src="js/luxon.min.js?v=1798385596"></script>
+<script src="js/gauges.js?v=1798385596"></script>
+<script src="js/site.js?v=1798385596"></script>
+<script src="js/lang.js?v=1798385596"></script>
+</body>
+</html>

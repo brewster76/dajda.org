@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The weather in Royston, Hertfordshire</title>
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/bootstrap-icons.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/live.css?v=1798385596" rel="stylesheet">
+    <link href="css/weather.css?v=1798385596" rel="stylesheet">
+    <script type="text/javascript">
+    let locale = "en_GB";
+    let jsLocale = locale.replace("_", "-").split(".")[0];
+    function decodeHtml(html) {
+        var txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        return txt.value;
+    }
+    function setToolboxVisibility(chartDiv, show) {
+        try {
+            let chart = charts[chartDiv.id];
+            chart.setOption({
+                toolbox: { show: show }
+            });
+        } catch(e) {
+            //not ready
+        }
+    }
+    let updateFunctions = [];
+    </script>
+</head>
+<body>
+<nav class="navbar sticky-top navbar-expand bg-dark" data-bs-theme="dark">
+    <div class="container-fluid">
+        <div class="d-none d-md-inline"><a class="navbar-brand" href="['https://en.wikipedia.org/wiki/Royston', '_Hertfordshire']">Royston, Hertfordshire</a></div>
+        <div class="navbar-collapse">
+            <ul id="navbarList" class="navbar-nav nav-fill d-flex justify-content-center col-8 col-md-auto">
+                <li class="nav-item">
+                    <a id="indexHtml" class="nav-link" href="index.html" title="" >
+                    <i class="bi-speedometer fs-2 d-inline d-md-none" title="The Weather"></i>
+                    <span class="d-none d-md-inline">The Weather</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="statsHtml" class="nav-link" href="stats.html" title="" >
+                    <i class="bi-clipboard2-pulse fs-2 d-inline d-md-none" title="Stats"></i>
+                    <span class="d-none d-md-inline">Stats</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="historyHtml" class="nav-link" href="history.html" title="" >
+                    <i class="bi-clipboard2-data fs-2 d-inline d-md-none" title="History"></i>
+                    <span class="d-none d-md-inline">History</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="newsHtml" class="nav-link" href="news.html" title="" >
+                    <i class="bi-chat-left-text fs-2 d-inline d-md-none" title="News"></i>
+                    <span class="d-none d-md-inline">News</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a id="aboutHtml" class="nav-link active dropdown-toggle" href="#" title="" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                    <i class="bi-info-circle fs-2 d-inline d-md-none" title="About"></i>
+                    <span class="d-none d-md-inline">About</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li><a id="aboutsiteHtml" class="dropdown-item" href="about.html" title="">
+                      About this site
+                      </a></li>
+                      <li><a id="gaugespageHtml" class="dropdown-item" href="about_gauges.html" title="">
+                      Gauges
+                      </a></li>
+                      <li><a id="gpspageHtml" class="dropdown-item" href="about_gps.html" title="">
+                      GPS
+                      </a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="navbar-text d-none d-lg-inline ms-auto">Last update <span id="lastUpdate">27 Dec 2026 14:35</span></div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid">
+    <div class="row">
+<div id="gaugePanel" class="col-md-6 col-lg-5 col-xl-4 col-xxl-3 d-md-block d-none">
+    <div class="row">
+        <div class="col-12 text-center">
+            <h1 class="currentConditions">Current Conditions</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outTempGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="barometerGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windDirGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outHumidityGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windSpeedGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windGustGauge" class="gauge"></div>
+        </div>
+    </div>
+    <!-- Station info -->
+    <div class="row mx-1">
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunrise fs-4" title="Sunrise"></i></div>
+    <div class="col-4"><div class="infoLabel">First light</div><span id="stationInfoFirstLight">07:26</span></div>
+    <div class="col-6"><div class="infoLabel">Sunrise</div><span id="stationInfoSunRise">08:07</span></div>
+</div>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunset fs-4" title="Sunset"></i></div>
+    <div class="col-4"><div class="infoLabel">Sunset</div><span id="stationInfoSunSet">15:54</span></div>
+    <div class="col-6"><div class="infoLabel">Last light</div><span id="stationInfoLastLight">16:36</span></div>
+</div>
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoFirstLight"), reportData.stationInfo.firstLight);
+        setInnerHTML(document.getElementById("stationInfoSunRise"), reportData.stationInfo.sunrise);
+        setInnerHTML(document.getElementById("stationInfoSunSet"), reportData.stationInfo.sunset);
+        setInnerHTML(document.getElementById("stationInfoLastLight"), reportData.stationInfo.lastLight);
+    }
+);
+</script>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-cloud-rain fs-4" title="Rainfall"></i>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Today</div>
+        <div class="text-nowrap"><span id="stationInfoDayRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">24h</div>
+        <div class="text-nowrap"><span id="stationInfo24hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Week</div>
+        <div class="text-nowrap"><span id="stationInfoWeekRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">72h</div>
+        <div class="text-nowrap"><span id="stationInfo72hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Month</div>
+        <div class="text-nowrap"><span id="stationInfoMonthRain">51.6 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">30 days</div>
+        <div class="text-nowrap"><span id="stationInfo30dayRain">58.2 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Year</div>
+        <div class="text-nowrap"><span id="stationInfoYearRain">480.4 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">365 days</div>
+        <div class="text-nowrap"><span id="stationInfo365DayRain">480.6 mm</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoDayRain"), reportData.stationInfo.dayRain);
+        setInnerHTML(document.getElementById("stationInfoWeekRain"), reportData.stationInfo.weekRain);
+        setInnerHTML(document.getElementById("stationInfoMonthRain"), reportData.stationInfo.monthRain);
+        setInnerHTML(document.getElementById("stationInfoYearRain"), reportData.stationInfo.yearRain);
+        setInnerHTML(document.getElementById("stationInfo24hrain"), reportData.stationInfo["24hRain"]);
+        setInnerHTML(document.getElementById("stationInfo72hrain"), reportData.stationInfo["72hRain"]);
+        setInnerHTML(document.getElementById("stationInfo30dayRain"), reportData.stationInfo["30dRain"]);
+        setInnerHTML(document.getElementById("stationInfo365DayRain"), reportData.stationInfo["365dRain"]);
+    }
+);
+</script><div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-clock-history fs-4" title="Uptime"></i>
+    </div>
+    <div class="col-10">
+        <div class="infoLabel">Uptime</div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Station</span><span id="stationInfoStationUptime">0 days, 0 hours, 0 minutes</span></div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Server</span><span id="stationInfoServerUptime">0 days, 0 hours, 1 minute</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoStationUptime"), reportData.stationInfo.stationUptime);
+        setInnerHTML(document.getElementById("stationInfoServerUptime"), reportData.stationInfo.stationOSUptime);
+    }
+);
+</script>    </div>
+</div>
+        <div id="mainPanel" class="col-md-6 col-lg-7 col-xl-8 col-xxl-9 mt-1"><article class="prose">
+
+
+<h2>The gauges</h2>
+<p>To create the 6 gauges on the left I wrote a general purpose python module which uses the 
+<a href="http://effbot.org/imagingbook/pil-index.htm">Python Imaging Library</a> (PIL) to render an image of a gauge
+which can then be saved in png or jpeg format. You can find the latest module here: 
+<a href="https://github.com/brewster76/fuzzy-archer/blob/master/bin/user/gauges.py">gauges.py</a>
+</p>
+
+<h3>A simple gauge example</h3>
+<pre>
+import Image
+import gauges
+
+im = Image.new("RGB", (200, 200), (255, 255, 255))
+g = gauges.GaugeDraw(im, 0, 100)
+g.render_simple_gauge(value=25, major_ticks=10, minor_ticks=2, label="25%")
+im.save("simple_gauge_example.png", "PNG")
+</pre>
+
+<p>The lines of code above are the easiest way to create a gauge, however they do not draw on a lot of the features available in the module.</p>
+<img loading="lazy" src="examples/simple_gauge_example.png" alt="" class="photo">
+
+<p>Let's go through the code in more detail:</p>
+
+<pre>im = Image.new("RGB", (200, 200), (255, 255, 255))</pre>
+
+<p>This uses PIL to create a new image called <code>im</code>, 200 x 200 pixels big with a white background (255, 255, 255). 
+More information on this function can be found <a href="http://effbot.org/imagingbook/image.htm">here</a>.
+</p>
+
+<pre>g = gauges.GaugeDraw(im, 0, 100)</pre>
+<p>This creates an instance of the gauge called <code>g</code>.
+Mandatory arguments are the minimum and maximum values on the scale, 0 and 100 in this case.
+</p>
+
+<pre>g.render_simple_gauge(value=25, major_ticks=10, minor_ticks=2, label="25%")</pre>
+<p>Here we use <code>render_simple_gauge</code> which is a helper function to render a simple gauge.<p>
+<p><code>value=25</code> sets the needle to point to 25. Omitting this value means no needle will be drawn</p>
+<p><code>major_ticks=10</code> and <code>minor_ticks=2</code> draws large and small tick marks on the dial at
+10 and 2 unit increments. If <code>major_ticks</code> is omitted then no dial will be drawn.</p>
+<p><code>label="25%"</code> adds a label in the middle stating the value the needle is pointing towards. If
+this is omitted then no label will be drawn.</p>
+
+<pre>im.save("simple_gauge_example.png", "PNG")</pre>
+<p>The gauge code has now rendered the gauge in the <code>im</code> image buffer. <code>im.save</code> saves the image, however at 
+this point you are free to use PIL to manipulate the image buffer further.</p>
+
+<h3>Another simple gauge example</h3>
+<p>Take a look at this:</p>
+<pre>
+import Image
+import gauges
+
+im = Image.new("RGB", (200, 200), (255, 255, 255))
+
+g = gauges.GaugeDraw(im, 0, 100, 180)
+g.add_needle(25)
+g.add_dial(major_ticks=20, minor_ticks=5, dial_format="%d")
+
+degree_sign= u'\N{DEGREE SIGN}'
+g.add_text( ("25" + degree_sign + "C", "(warm)") )
+
+g.render()
+
+im.save("another_simple_gauge.png", "PNG")
+</pre>
+
+<p>Instead of using the <code>render_simple_gauge</code> helper function, this code uses the individual setup functions 
+for each element of the gauge instead. These allow more flexibility in how the gauge is generated.</p>
+<img loading="lazy" src="examples/another_simple_gauge.png" alt="" class="photo">
+
+
+<h3>Custom labels</h3>
+<pre>
+import Image
+import gauges
+
+im = Image.new("RGB", (200, 200), (255, 255, 255))
+
+g = gauges.GaugeDraw(im, 0, 100, 180)
+g.add_needle(25)
+g.add_dial(major_ticks=25, minor_ticks=5, dial_format=None)
+g.add_dial_labels({0: '0', 25: '1/4', 50: '1/2', 75: '3/4', 100: '1/1'})
+g.render()
+
+im = im.crop((0, 0, 200, 130))
+im.save("fuel_gauge.png", "PNG")
+</pre>
+
+<p>Here we prvent the major tick marks being labelled by setting <code>dial_format=None</code>.</p>
+<p><code>add_dial_labels()</code> accepts a dictionary of values and corresponding text labels.</p>
+<p><code>im.crop()</code> is a PIL function which chops off the bottom unused region from the gauge.</p>
+
+<img loading="lazy" src="examples/fuel_gauge.png" alt="" class="photo">
+
+
+<h3>Adding history</h3>
+
+<p>The weatherstation gauges give an indication of conditions over the last 24 hours by shading the dial region.
+To add shading to the above, use the <code>add_history()</code> function. It accepts a list of values from which it 
+computes a histogram split over the number of buckets specified.<p>
+<p>Add these lines to the code:</p>
+<pre>
+history_list = (27, 27.5, 28, 28.5, 29, 29.5, 30, 32, 34, 36, 38, 40, 45) 
+g.add_history(history_list, num_buckets=20)
+</pre>
+
+<img loading="lazy" src="examples/fuel_gauge_history.png" alt="" class="photo">
+
+
+<h3>A compass</h3>
+<p>Here we use <code>offset_angle=180</code> to rotate the gauge so a value of 0 (North) is at the top. <code>add_dial_labels()</code>
+is used to plot the main points of the compass.</p>
+
+<pre>
+import Image
+import gauges
+
+degree_sign= u'\N{DEGREE SIGN}'
+angle = 300
+
+im = Image.new("RGB", (200, 200), (255, 255, 255))
+
+g = gauges.GaugeDraw(im, 0, 360, dial_range=360, offset_angle=180)
+g.add_needle(angle)
+g.add_dial(major_ticks=45, minor_ticks=15, dial_format=None)
+g.add_dial_labels({0: 'N', 90: 'E', 180: 'S', 270: 'W'})
+g.add_text(str(angle) + degree_sign)
+
+g.render()
+
+im.save("compass_gauge.png", "PNG")
+</pre>
+
+<img loading="lazy" src="examples/compass_gauge.png" alt="" class="photo">
+
+<h3>Reference</h3>
+<table class="table">
+
+<tbody>
+  <tr><td><p><b>__init__(self, im, min_val, max_val, dial_range=270, background_color=None, offset_angle=0)</b></p>
+<pre>Initialises the dial. 
+min_val = minimum value on dial
+max_val = maximum value on dial
+dial_range = any value between 0 and 360.
+             360: dial is a complete circle
+             180: dial is a semicircle
+             90: dial is a quarter of a complete circle
+ offset_angle = Change the point in the circle that the gauge begins and ends.self
+             0: gauge starts and end around the bottom of the image_height
+             90: the left
+             180: the top - useful for generating a compass gauge</pre>
+    </td></tr>
+
+
+<tr><td><p><b>add_dial(self, major_ticks, minor_ticks=None, dial_format='%.1f', dial_font_size=12, dial_font=None, dial_color=None, dial_label_color=None)</b></p>
+<pre>Configures the background dial
+major_ticks and minor_ticks are how often to add a tick mark to the dial.
+ 
+Set dial_format to None to stop labelling every major tick mark</pre>
+    </td></tr>
+
+
+<tr><td><p><b>add_dial_labels(self, dial_labels=[], dial_label_font_size=12, dial_label_color=None, dial_label_font=None)</b></p>
+<pre>Takes a dictionary and draws text at every key.
+On a dial from 0 to 360, this dictionary would print the points of the compoass:
+{0: 'N', 90: 'E', 180: 'S', 270: 'W'}</pre>
+    </td></tr>
+
+<tr><td><p><b>add_history(self, list_vals, num_buckets, histogram_color=None)</b></p>
+<pre>Turn list_vals of values into a histogram</pre>
+    </td></tr>
+
+
+<tr><td><p><b>add_needle(self, value, needle_outline_color=None, needle_fill_color=None)</b></p>
+<pre>Draws a needle pointing towards value.
+ 
+needle_outline_color overrides the default</pre>
+    </td></tr>
+
+
+<tr><td><p><b>add_text(self, text_list=None, text_font_size=20, text_font=None, text_color=None)</b></p>
+<pre>Adds multiple lines of text as a caption.
+Usually used to display the value of the gauge.
+ 
+If label_list is not set, will create a single line label based on the value the needle is pointing to
+(only works if add_needle function has already been called).</pre>
+    </td></tr>
+
+
+<tr><td><p><b>render(self)</b></p>
+<pre>Renders the gauge. Call this function last.</pre>
+    </td></tr>
+
+
+<tr><td><p><b>render_simple_gauge(self, value=None, major_ticks=None, minor_ticks=None, label=None, font=None)</b></p>
+<pre>Helper function to create gauges with minimal code, eg:
+ 
+    import Image
+    import gauges
+ 
+    im = Image.new("RGB", (200, 200), (255, 255, 255))
+    g = gauges.GaugeDraw(im, 0, 100)
+    g.render_simple_gauge(value=25, major_ticks=10, minor_ticks=2, label="25")
+    im.save("simple_gauge_image.png", "PNG")
+ 
+Does not support dial labels, histogram dial background or setting colors.</pre>
+    </td></tr>
+
+</tbody>
+</table>
+        </article></div>
+    </div>
+    <hr>
+    <footer>
+        <p>&copy; Ampelmann 2026</p>
+    </footer></div>
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="js/jquery.min.js?v=1798385596"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script src="js/bootstrap.bundle.min.js?v=1798385596"></script>
+<script src="js/units.js?v=1798385596"></script>
+<script src="js/echarts.min.js?v=1798385596"></script>
+<script src="js/luxon.min.js?v=1798385596"></script>
+<script src="js/gauges.js?v=1798385596"></script>
+<script src="js/site.js?v=1798385596"></script>
+<script src="js/lang.js?v=1798385596"></script>
+</body>
+</html>

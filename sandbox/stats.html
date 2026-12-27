@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The weather in Royston, Hertfordshire</title>
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/bootstrap-icons.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/live.css?v=1798385596" rel="stylesheet">
+    <link href="css/weather.css?v=1798385596" rel="stylesheet">
+    <script type="text/javascript">
+    let locale = "en_GB";
+    let jsLocale = locale.replace("_", "-").split(".")[0];
+    function decodeHtml(html) {
+        var txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        return txt.value;
+    }
+    function setToolboxVisibility(chartDiv, show) {
+        try {
+            let chart = charts[chartDiv.id];
+            chart.setOption({
+                toolbox: { show: show }
+            });
+        } catch(e) {
+            //not ready
+        }
+    }
+    let updateFunctions = [];
+    </script>
+</head>
+<body>
+<!-- Menu navbar -->
+<nav class="navbar sticky-top navbar-expand bg-dark" data-bs-theme="dark">
+    <div class="container-fluid">
+        <div class="d-none d-md-inline"><a class="navbar-brand" href="['https://en.wikipedia.org/wiki/Royston', '_Hertfordshire']">Royston, Hertfordshire</a></div>
+        <div class="navbar-collapse">
+            <ul id="navbarList" class="navbar-nav nav-fill d-flex justify-content-center col-8 col-md-auto">
+                <li class="nav-item">
+                    <a id="indexHtml" class="nav-link" href="index.html" title="" >
+                    <i class="bi-speedometer fs-2 d-inline d-md-none" title="The Weather"></i>
+                    <span class="d-none d-md-inline">The Weather</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="statsHtml" class="nav-link active" href="#" title="" >
+                    <i class="bi-clipboard2-pulse fs-2 d-inline d-md-none" title="Stats"></i>
+                    <span class="d-none d-md-inline">Stats</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="historyHtml" class="nav-link" href="history.html" title="" >
+                    <i class="bi-clipboard2-data fs-2 d-inline d-md-none" title="History"></i>
+                    <span class="d-none d-md-inline">History</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="newsHtml" class="nav-link" href="news.html" title="" >
+                    <i class="bi-chat-left-text fs-2 d-inline d-md-none" title="News"></i>
+                    <span class="d-none d-md-inline">News</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a id="aboutHtml" class="nav-link dropdown-toggle" href="#" title="" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                    <i class="bi-info-circle fs-2 d-inline d-md-none" title="About"></i>
+                    <span class="d-none d-md-inline">About</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li><a id="aboutsiteHtml" class="dropdown-item" href="about.html" title="">
+                      About this site
+                      </a></li>
+                      <li><a id="gaugespageHtml" class="dropdown-item" href="about_gauges.html" title="">
+                      Gauges
+                      </a></li>
+                      <li><a id="gpspageHtml" class="dropdown-item" href="about_gps.html" title="">
+                      GPS
+                      </a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="navbar-text d-none d-lg-inline ms-auto">Last update <span id="lastUpdate">27 Dec 2026 14:35</span></div>
+        </div>
+    </div>
+</nav>
+<!-- Main container -->
+<div class="container-fluid">
+    <div class="row">
+        <!-- Gauge panel -->
+<div id="gaugePanel" class="col-md-6 col-lg-5 col-xl-4 col-xxl-3 d-md-block d-none">
+    <div class="row">
+        <div class="col-12 text-center">
+            <h1 class="currentConditions">Current Conditions</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outTempGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="barometerGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windDirGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outHumidityGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windSpeedGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windGustGauge" class="gauge"></div>
+        </div>
+    </div>
+    <!-- Station info -->
+    <div class="row mx-1">
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunrise fs-4" title="Sunrise"></i></div>
+    <div class="col-4"><div class="infoLabel">First light</div><span id="stationInfoFirstLight">07:26</span></div>
+    <div class="col-6"><div class="infoLabel">Sunrise</div><span id="stationInfoSunRise">08:07</span></div>
+</div>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunset fs-4" title="Sunset"></i></div>
+    <div class="col-4"><div class="infoLabel">Sunset</div><span id="stationInfoSunSet">15:54</span></div>
+    <div class="col-6"><div class="infoLabel">Last light</div><span id="stationInfoLastLight">16:36</span></div>
+</div>
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoFirstLight"), reportData.stationInfo.firstLight);
+        setInnerHTML(document.getElementById("stationInfoSunRise"), reportData.stationInfo.sunrise);
+        setInnerHTML(document.getElementById("stationInfoSunSet"), reportData.stationInfo.sunset);
+        setInnerHTML(document.getElementById("stationInfoLastLight"), reportData.stationInfo.lastLight);
+    }
+);
+</script>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-cloud-rain fs-4" title="Rainfall"></i>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Today</div>
+        <div class="text-nowrap"><span id="stationInfoDayRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">24h</div>
+        <div class="text-nowrap"><span id="stationInfo24hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Week</div>
+        <div class="text-nowrap"><span id="stationInfoWeekRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">72h</div>
+        <div class="text-nowrap"><span id="stationInfo72hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Month</div>
+        <div class="text-nowrap"><span id="stationInfoMonthRain">51.6 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">30 days</div>
+        <div class="text-nowrap"><span id="stationInfo30dayRain">58.2 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Year</div>
+        <div class="text-nowrap"><span id="stationInfoYearRain">480.4 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">365 days</div>
+        <div class="text-nowrap"><span id="stationInfo365DayRain">480.6 mm</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoDayRain"), reportData.stationInfo.dayRain);
+        setInnerHTML(document.getElementById("stationInfoWeekRain"), reportData.stationInfo.weekRain);
+        setInnerHTML(document.getElementById("stationInfoMonthRain"), reportData.stationInfo.monthRain);
+        setInnerHTML(document.getElementById("stationInfoYearRain"), reportData.stationInfo.yearRain);
+        setInnerHTML(document.getElementById("stationInfo24hrain"), reportData.stationInfo["24hRain"]);
+        setInnerHTML(document.getElementById("stationInfo72hrain"), reportData.stationInfo["72hRain"]);
+        setInnerHTML(document.getElementById("stationInfo30dayRain"), reportData.stationInfo["30dRain"]);
+        setInnerHTML(document.getElementById("stationInfo365DayRain"), reportData.stationInfo["365dRain"]);
+    }
+);
+</script><div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-clock-history fs-4" title="Uptime"></i>
+    </div>
+    <div class="col-10">
+        <div class="infoLabel">Uptime</div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Station</span><span id="stationInfoStationUptime">0 days, 0 hours, 0 minutes</span></div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Server</span><span id="stationInfoServerUptime">0 days, 0 hours, 1 minute</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoStationUptime"), reportData.stationInfo.stationUptime);
+        setInnerHTML(document.getElementById("stationInfoServerUptime"), reportData.stationInfo.stationOSUptime);
+    }
+);
+</script>    </div>
+</div>
+        <!-- Stats panel -->
+        <div id="mainPanel" class="col-md-6 col-lg-7 col-xl-8 col-xxl-9 mt-1">
+            <div class="tableScroll"><table class="table table-hover statsTable">
+                <thead class="table-light">
+                <tr>
+                    <th class="statsHeader">Outside Temperature</th>
+                    <th>Today</th>
+                    <th>This week</th>
+                    <th>This month</th>
+                    <th>This year</th>
+                    <th>Since ever</th>
+                </tr>
+                </thead>
+                <tbody class="table-group-divider">
+
+                        <tr>
+                            <th>High</th>
+                                <td>
+                                        9.4°C
+                                            <br><span class="statsTime">
+                                                14:25
+                                        </span>
+                                </td>
+                                <td>
+                                        9.4°C
+                                            <br><span class="statsTime">
+                                                Sun 14:25
+                                        </span>
+                                </td>
+                                <td>
+                                        14.3°C
+                                            <br><span class="statsTime">
+                                                15 Dec 13:25
+                                        </span>
+                                </td>
+                                <td>
+                                        37.7°C
+                                            <br><span class="statsTime">
+                                                13 Aug 16:07
+                                        </span>
+                                </td>
+                                <td>
+                                        40.2°C
+                                            <br><span class="statsTime">
+                                                19 Jul 2022 14:51
+                                        </span>
+                                </td>
+                        </tr>
+
+                        <tr>
+                            <th>Low</th>
+                                <td>
+                                        4.4°C
+                                            <br><span class="statsTime">
+                                                07:53
+                                        </span>
+                                </td>
+                                <td>
+                                        4.4°C
+                                            <br><span class="statsTime">
+                                                Sun 07:53
+                                        </span>
+                                </td>
+                                <td>
+                                        -1.0°C
+                                            <br><span class="statsTime">
+                                                12 Dec 04:45
+                                        </span>
+                                </td>
+                                <td>
+                                        -3.6°C
+                                            <br><span class="statsTime">
+                                                05 Jan 08:24
+                                        </span>
+                                </td>
+                                <td>
+                                        -10.9°C
+                                            <br><span class="statsTime">
+                                                11 Feb 2012 09:30
+                                        </span>
+                                </td>
+                        </tr>
+
+                        <tr>
+                            <th>Highest minimum</th>
+                                <td>
+                                </td>
+                                <td>
+                                        4.4°C
+                                            <br><span class="statsTime">
+                                                Sun 07:53
+                                        </span>
+                                </td>
+                                <td>
+                                        11.4°C
+                                            <br><span class="statsTime">
+                                                25 Dec 22:32
+                                        </span>
+                                </td>
+                                <td>
+                                        22.9°C
+                                            <br><span class="statsTime">
+                                                26 Jun 00:35
+                                        </span>
+                                </td>
+                                <td>
+                                        23.6°C
+                                            <br><span class="statsTime">
+                                                19 Jul 2022 00:50
+                                        </span>
+                                </td>
+                        </tr>
+
+                        <tr>
+                            <th>Lowest maximum</th>
+                                <td>
+                                </td>
+                                <td>
+                                        9.4°C
+                                            <br><span class="statsTime">
+                                                Sun 14:25
+                                        </span>
+                                </td>
+                                <td>
+                                        7.3°C
+                                            <br><span class="statsTime">
+                                                11 Dec 00:00
+                                        </span>
+                                </td>
+                                <td>
+                                        0.4°C
+                                            <br><span class="statsTime">
+                                                05 Jan 13:45
+                                        </span>
+                                </td>
+                                <td>
+                                        -2.4°C
+                                            <br><span class="statsTime">
+                                                07 Dec 2010 15:00
+                                        </span>
+                                </td>
+                        </tr>
+                </tbody>
+                <thead class="table-light">
+                <tr>
+                    <th class="statsHeader">Rainfall</th>
+                    <th>Today</th>
+                    <th>This week</th>
+                    <th>This month</th>
+                    <th>This year</th>
+                    <th>Since ever</th>
+                </tr>
+                </thead>
+                <tbody class="table-group-divider">
+
+                        <tr>
+                            <th>Sum</th>
+                                <td>
+                                        0.0 mm
+                                        </span>
+                                </td>
+                                <td>
+                                        0.0 mm
+                                        </span>
+                                </td>
+                                <td>
+                                        51.6 mm
+                                        </span>
+                                </td>
+                                <td>
+                                        480.4 mm
+                                        </span>
+                                </td>
+                                <td>
+                                </td>
+                        </tr>
+
+                        <tr>
+                            <th>Maximum daily rainfall</th>
+                                <td>
+                                </td>
+                                <td>
+                                        0.0 mm
+                                            <br><span class="statsTime">
+                                                Sun
+                                        </span>
+                                </td>
+                                <td>
+                                        14.8 mm
+                                            <br><span class="statsTime">
+                                                02 Dec
+                                        </span>
+                                </td>
+                                <td>
+                                        29.0 mm
+                                            <br><span class="statsTime">
+                                                26 Aug
+                                        </span>
+                                </td>
+                                <td>
+                                        45.4 mm
+                                            <br><span class="statsTime">
+                                                25 Aug 2010
+                                        </span>
+                                </td>
+                        </tr>
+                </tbody>
+                <thead class="table-light">
+                <tr>
+                    <th class="statsHeader">Barometric Pressure</th>
+                    <th>Today</th>
+                    <th>This week</th>
+                    <th>This month</th>
+                    <th>This year</th>
+                    <th>Since ever</th>
+                </tr>
+                </thead>
+                <tbody class="table-group-divider">
+
+                        <tr>
+                            <th>High</th>
+                                <td>
+                                        1017.6 mbar
+                                            <br><span class="statsTime">
+                                                11:01
+                                        </span>
+                                </td>
+                                <td>
+                                        1017.6 mbar
+                                            <br><span class="statsTime">
+                                                Sun 11:01
+                                        </span>
+                                </td>
+                                <td>
+                                        1039.6 mbar
+                                            <br><span class="statsTime">
+                                                06 Dec 21:19
+                                        </span>
+                                </td>
+                                <td>
+                                        1039.6 mbar
+                                            <br><span class="statsTime">
+                                                06 Dec 21:19
+                                        </span>
+                                </td>
+                                <td>
+                                        1047.9 mbar
+                                            <br><span class="statsTime">
+                                                20 Jan 2020 00:23
+                                        </span>
+                                </td>
+                        </tr>
+
+                        <tr>
+                            <th>Low</th>
+                                <td>
+                                        1015.0 mbar
+                                            <br><span class="statsTime">
+                                                03:03
+                                        </span>
+                                </td>
+                                <td>
+                                        1015.0 mbar
+                                            <br><span class="statsTime">
+                                                Sun 03:03
+                                        </span>
+                                </td>
+                                <td>
+                                        974.0 mbar
+                                            <br><span class="statsTime">
+                                                19 Dec 05:55
+                                        </span>
+                                </td>
+                                <td>
+                                        974.0 mbar
+                                            <br><span class="statsTime">
+                                                11 Feb 23:00
+                                        </span>
+                                </td>
+                                <td>
+                                        955.1 mbar
+                                            <br><span class="statsTime">
+                                                02 Nov 2023 09:13
+                                        </span>
+                                </td>
+                        </tr>
+                </tbody>
+                <thead class="table-light">
+                <tr>
+                    <th class="statsHeader">Wind</th>
+                    <th>Today</th>
+                    <th>This week</th>
+                    <th>This month</th>
+                    <th>This year</th>
+                    <th>Since ever</th>
+                </tr>
+                </thead>
+                <tbody class="table-group-divider">
+
+                        <tr>
+                            <th>High</th>
+                                <td>
+                                        19 mph
+                                            <br><span class="statsTime">
+                                                02:54
+                                        </span>
+                                </td>
+                                <td>
+                                        19 mph
+                                            <br><span class="statsTime">
+                                                Sun 02:54
+                                        </span>
+                                </td>
+                                <td>
+                                        34 mph
+                                            <br><span class="statsTime">
+                                                26 Dec 16:00
+                                        </span>
+                                </td>
+                                <td>
+                                        40 mph
+                                            <br><span class="statsTime">
+                                                25 Oct 14:54
+                                        </span>
+                                </td>
+                                <td>
+                                        54 mph
+                                            <br><span class="statsTime">
+                                                23 Feb 2017 13:46
+                                        </span>
+                                </td>
+                        </tr>
+                </tbody>
+                <thead class="table-light">
+                <tr>
+                    <th class="statsHeader">Hours of Sunshine</th>
+                    <th>Today</th>
+                    <th>This week</th>
+                    <th>This month</th>
+                    <th>This year</th>
+                    <th>Since ever</th>
+                </tr>
+                </thead>
+                <tbody class="table-group-divider">
+
+                        <tr>
+                            <th>Sum</th>
+                                <td>
+                                        0 h
+                                        </span>
+                                </td>
+                                <td>
+                                        0 h
+                                        </span>
+                                </td>
+                                <td>
+                                        6 h
+                                        </span>
+                                </td>
+                                <td>
+                                        2361 h
+                                        </span>
+                                </td>
+                                <td>
+                                        25132 h
+                                        </span>
+                                </td>
+                        </tr>
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <hr>
+    <footer>
+        <p>&copy; Ampelmann 2026</p>
+    </footer></div>
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="js/jquery.min.js?v=1798385596"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script src="js/bootstrap.bundle.min.js?v=1798385596"></script>
+<script src="js/units.js?v=1798385596"></script>
+<script src="js/echarts.min.js?v=1798385596"></script>
+<script src="js/luxon.min.js?v=1798385596"></script>
+<script src="js/gauges.js?v=1798385596"></script>
+<script src="js/site.js?v=1798385596"></script>
+<script src="js/lang.js?v=1798385596"></script>
+</body>
+</html>

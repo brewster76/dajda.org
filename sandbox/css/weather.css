@@ -1,0 +1,42 @@
+/* Look and feel for the Royston site, on top of the fuzzy-archer defaults */
+:root { --ink:#1f2d3a; --muted:#5d6b78; --line:#e1e7ec; --page:#f2f5f8; --card:#fff; --accent:#2c6fae; }
+body { background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+.navbar.bg-dark { background:#17324d !important; }
+.container-fluid { max-width:1680px; }
+.currentConditions { font-family:inherit; font-size:1.25rem; font-weight:600; color:var(--ink); padding:.9rem 0 .4rem; margin:0; }
+#gaugePanel > .row { margin-left:0; margin-right:0; }
+.gauge { width:100%; max-width:210px; height:190px; }
+#gaugePanel .col-6.d-flex { background:var(--card); border:1px solid var(--line); }
+.stationInfo { background:var(--card); border:1px solid var(--line); color:var(--ink); font-family:inherit; font-size:.85rem; border-radius:8px; padding:.35rem 0; margin:3px 0 !important; }
+.stationInfo i { color:var(--accent); }
+.infoLabel, .statsTime, .stationInfoRainHeader { color:var(--muted); font-size:.75rem; font-weight:400 !important; }
+#mainPanel > .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:12px; margin:0; }
+#mainPanel > .row > * { width:100%; max-width:none; padding:0; }
+.chart { float:none; width:100%; height:300px; margin:0; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+#modalRow .chart { height:auto; padding:8px !important; }
+#modalRow .chart > img { width:100%; height:auto; }
+.primaryLive, .primaryLive:active, .primaryLive:focus { background:var(--accent); border-color:var(--accent); }
+.primaryLight { color:var(--accent); background:var(--card); border-color:var(--line); }
+#graphMenu { padding:.6rem 0; }
+.notice { margin:.75rem 0 0; padding:.6rem .9rem; background:#fff6dd; border:1px solid #ecd694; border-radius:8px; }
+.table { color:var(--ink); }
+.statsTable, .historyTable { background:var(--card); }
+.statsTable { font-size:.9rem; }
+.historyTable { font-size:.8rem; }
+.tableScroll { overflow-x:auto; margin-bottom:1.25rem; }
+.historyHeader, .statsHeader { font-size:1.05rem; color:var(--ink); }
+td.month, td.head, td.year, td.noaa, th.month, th.head, th.year, th.noaa { padding:4px; }
+.btnNOAA { font-size:.75rem; padding:1px 4px; }
+.prose { max-width:78ch; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1.25rem 1.5rem; margin:.75rem 0; line-height:1.6; overflow-wrap:break-word; }
+.prose > :first-child { margin-top:0; }
+.prose h2 { font-size:1.6rem; } .prose h3 { font-size:1.2rem; margin-top:2rem; }
+.prose h3 small { display:block; margin:.15rem 0 0; font-size:.85rem; color:var(--muted); }
+.prose img { max-width:100%; height:auto; border-radius:6px; }
+.prose pre { background:var(--page); padding:.8rem; border-radius:6px; overflow-x:auto; }
+.footer { font-family:inherit; font-size:.8rem; color:var(--muted); }
+@media (max-width:767px) {
+  .navbar-nav .nav-link { padding:.4rem .7rem; }
+  .gauge { height:180px; }
+  .chart { height:260px; }
+  .prose { padding:1rem; }
+}

@@ -1,0 +1,22 @@
+{
+"stationInfo": {
+    "firstLight": "07:26",
+    "lastLight": "16:36",
+    "sunrise": "08:07",
+    "sunset": "15:54",
+    "moonPhase": "Waning gibbous",
+    "moonFullness": "83",
+    "moonrise": "20:40",
+    "moonset": "10:29",
+    "stationUptime": "0 days, 0 hours, 0 minutes",
+    "stationOSUptime": "0 days, 0 hours, 1 minute",
+    "dayRain": "0.0 mm",
+    "weekRain": "0.0 mm",
+    "monthRain": "51.6 mm",
+    "yearRain": "480.4 mm",
+    "24hRain": "3.8 mm",
+    "72hRain": "3.8 mm",
+    "30dRain": "58.2 mm",
+    "365dRain": "480.6 mm"
+}
+}

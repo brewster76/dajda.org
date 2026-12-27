@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The weather in Royston, Hertfordshire</title>
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/bootstrap-icons.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/live.css?v=1798385596" rel="stylesheet">
+    <link href="css/weather.css?v=1798385596" rel="stylesheet">
+    <script type="text/javascript">
+    let locale = "en_GB";
+    let jsLocale = locale.replace("_", "-").split(".")[0];
+    function decodeHtml(html) {
+        var txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        return txt.value;
+    }
+    function setToolboxVisibility(chartDiv, show) {
+        try {
+            let chart = charts[chartDiv.id];
+            chart.setOption({
+                toolbox: { show: show }
+            });
+        } catch(e) {
+            //not ready
+        }
+    }
+    let updateFunctions = [];
+    </script>
+</head>
+<body>
+<nav class="navbar sticky-top navbar-expand bg-dark" data-bs-theme="dark">
+    <div class="container-fluid">
+        <div class="d-none d-md-inline"><a class="navbar-brand" href="['https://en.wikipedia.org/wiki/Royston', '_Hertfordshire']">Royston, Hertfordshire</a></div>
+        <div class="navbar-collapse">
+            <ul id="navbarList" class="navbar-nav nav-fill d-flex justify-content-center col-8 col-md-auto">
+                <li class="nav-item">
+                    <a id="indexHtml" class="nav-link" href="index.html" title="" >
+                    <i class="bi-speedometer fs-2 d-inline d-md-none" title="The Weather"></i>
+                    <span class="d-none d-md-inline">The Weather</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="statsHtml" class="nav-link" href="stats.html" title="" >
+                    <i class="bi-clipboard2-pulse fs-2 d-inline d-md-none" title="Stats"></i>
+                    <span class="d-none d-md-inline">Stats</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="historyHtml" class="nav-link" href="history.html" title="" >
+                    <i class="bi-clipboard2-data fs-2 d-inline d-md-none" title="History"></i>
+                    <span class="d-none d-md-inline">History</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="newsHtml" class="nav-link active" href="#" title="" >
+                    <i class="bi-chat-left-text fs-2 d-inline d-md-none" title="News"></i>
+                    <span class="d-none d-md-inline">News</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a id="aboutHtml" class="nav-link dropdown-toggle" href="#" title="" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                    <i class="bi-info-circle fs-2 d-inline d-md-none" title="About"></i>
+                    <span class="d-none d-md-inline">About</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li><a id="aboutsiteHtml" class="dropdown-item" href="about.html" title="">
+                      About this site
+                      </a></li>
+                      <li><a id="gaugespageHtml" class="dropdown-item" href="about_gauges.html" title="">
+                      Gauges
+                      </a></li>
+                      <li><a id="gpspageHtml" class="dropdown-item" href="about_gps.html" title="">
+                      GPS
+                      </a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="navbar-text d-none d-lg-inline ms-auto">Last update <span id="lastUpdate">27 Dec 2026 14:35</span></div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid">
+    <div class="row">
+<div id="gaugePanel" class="col-md-6 col-lg-5 col-xl-4 col-xxl-3 d-md-block d-none">
+    <div class="row">
+        <div class="col-12 text-center">
+            <h1 class="currentConditions">Current Conditions</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outTempGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="barometerGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windDirGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outHumidityGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windSpeedGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windGustGauge" class="gauge"></div>
+        </div>
+    </div>
+    <!-- Station info -->
+    <div class="row mx-1">
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunrise fs-4" title="Sunrise"></i></div>
+    <div class="col-4"><div class="infoLabel">First light</div><span id="stationInfoFirstLight">07:26</span></div>
+    <div class="col-6"><div class="infoLabel">Sunrise</div><span id="stationInfoSunRise">08:07</span></div>
+</div>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunset fs-4" title="Sunset"></i></div>
+    <div class="col-4"><div class="infoLabel">Sunset</div><span id="stationInfoSunSet">15:54</span></div>
+    <div class="col-6"><div class="infoLabel">Last light</div><span id="stationInfoLastLight">16:36</span></div>
+</div>
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoFirstLight"), reportData.stationInfo.firstLight);
+        setInnerHTML(document.getElementById("stationInfoSunRise"), reportData.stationInfo.sunrise);
+        setInnerHTML(document.getElementById("stationInfoSunSet"), reportData.stationInfo.sunset);
+        setInnerHTML(document.getElementById("stationInfoLastLight"), reportData.stationInfo.lastLight);
+    }
+);
+</script>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-cloud-rain fs-4" title="Rainfall"></i>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Today</div>
+        <div class="text-nowrap"><span id="stationInfoDayRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">24h</div>
+        <div class="text-nowrap"><span id="stationInfo24hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Week</div>
+        <div class="text-nowrap"><span id="stationInfoWeekRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">72h</div>
+        <div class="text-nowrap"><span id="stationInfo72hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Month</div>
+        <div class="text-nowrap"><span id="stationInfoMonthRain">51.6 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">30 days</div>
+        <div class="text-nowrap"><span id="stationInfo30dayRain">58.2 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Year</div>
+        <div class="text-nowrap"><span id="stationInfoYearRain">480.4 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">365 days</div>
+        <div class="text-nowrap"><span id="stationInfo365DayRain">480.6 mm</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoDayRain"), reportData.stationInfo.dayRain);
+        setInnerHTML(document.getElementById("stationInfoWeekRain"), reportData.stationInfo.weekRain);
+        setInnerHTML(document.getElementById("stationInfoMonthRain"), reportData.stationInfo.monthRain);
+        setInnerHTML(document.getElementById("stationInfoYearRain"), reportData.stationInfo.yearRain);
+        setInnerHTML(document.getElementById("stationInfo24hrain"), reportData.stationInfo["24hRain"]);
+        setInnerHTML(document.getElementById("stationInfo72hrain"), reportData.stationInfo["72hRain"]);
+        setInnerHTML(document.getElementById("stationInfo30dayRain"), reportData.stationInfo["30dRain"]);
+        setInnerHTML(document.getElementById("stationInfo365DayRain"), reportData.stationInfo["365dRain"]);
+    }
+);
+</script><div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-clock-history fs-4" title="Uptime"></i>
+    </div>
+    <div class="col-10">
+        <div class="infoLabel">Uptime</div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Station</span><span id="stationInfoStationUptime">0 days, 0 hours, 0 minutes</span></div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Server</span><span id="stationInfoServerUptime">0 days, 0 hours, 1 minute</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoStationUptime"), reportData.stationInfo.stationUptime);
+        setInnerHTML(document.getElementById("stationInfoServerUptime"), reportData.stationInfo.stationOSUptime);
+    }
+);
+</script>    </div>
+</div>
+        <div id="mainPanel" class="col-md-6 col-lg-7 col-xl-8 col-xxl-9 mt-1"><article class="prose">
+
+<!-- 
+---
+--- Note to Richie:
+--- 
+--- To add a new blog entry, insert it below using the format:
+--- 
+--- <h3>Title (leaving a space at the end) <small>Richie, whenever I published this</small></h3>
+--- 
+--- ... Body text goes here. Enclose every paragraph in a set of <p> ... </p> tags.
+-->
+<h3>Rain is back after 25 days<small> Ryzc, 5th May 2022</small></h3>
+<p>On May 4th there was 7.8mm of rain after 25 dry days. This almost as much as fell in the whole of April - 9.9mm</p>
+<p>By the end of April 2022 Royston was down by 50mm compared with an average year's rainfall total for January to April, a whole month's rain.</p>
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2021_2.JPG">
+      </a>
+    </div>
+</div>
+
+<h3>Yet another mystery downpour explained<small>Ryzc, 21st October 2021</small></h3>
+<p>A mystery downpour for 21/10/2021 is really delayed rain from 20/10/2020. Removing rubbish from the rain collector released a rush of rainwater. So 20th and 21st should read 23.4 and 3.4 mm (not 11.4 and 15.4). the weather station was given a good wash and brush-up.</p>
+<h3>June 21 dryish and warmish  <small>Ryzc, June 25th 2021</small></h3>
+<p>Despite the cold and wet of the last week the month, as a whole June was above the recent average for temperature at 17.1C and below average rainfall despite one day of downpour. The rainfall was 32.2mm,about two-thirds of an average June.</p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2021.JPG">
+      </a>
+    </div>
+</div>
+
+<h3>Raspberry Pi goes to bed <small>Ryzc, June 25th 2021</small></h3>
+<p>The latest power outage which brought down the Raspberry Pi on June 18th 2021 has again had the electrician scratching his head - see entry below for November 2015 - so again I have had to move the Pi and weather station console to a bedroom on a different ring main. A shame as the console is a quick source of the current weather status when it is in the study downstairs. </p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Pi_in_bedroom.jpg">
+      </a>
+    </div>
+</div>
+
+<h3>April 2021 Cold and Dry <small>Ryzc, May 5th 2021</small></h3>
+<p>There was virtually no rain in April, the third month in a row of low rain as the graph below shows.</p>
+<p>According to the Met Office April 2021 had the lowest average minimum temperatures for April in the UK since 1922. April in Royston was not quite the coldest but getting there and certainly the coldest I have recorded.</p>
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2021.JPG">
+      </a>
+    </div>
+</div>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Average_Monthly_Temperature_C_with_minmax.JPG">
+      </a>
+    </div>
+</div>
+
+<h3>How cold has it been this February? <small>Ryzc, February 15th 2021</small></h3>
+<p>The lowest temperature this month was -4.2C. Feb 2018 was -6.2C and Feb 2012 was -10.9C (the lowest temperature I have recorded). What has made it feel especially cold in 2021 is that we had 6 days consecutively with and average below zero whereas 2012 only had 3 days in total. 2012 was the record with 10 days averaging below zero. The History page <a href="http://www.dajda.net/history.html"> Click here</a> will show you all of the averages.<br></p>
+
+<h3>Review of 2020 <small>Ryzc, January 3rd 2021</small></h3>
+<p>The Met Office summary for the year was "2020 has been a year of extremes with the wettest February on record, the sunniest spring, a heatwave in the summer and a day in October breaking rainfall records."<br></p>
+<p>For Royston rain it was a game of two halves with three times as much rain in the second half of the year than in the first. October was by far the highest for that month in my data.<br>
+Sunshine was average but from a small amount of data.<br>
+2020 was the hottest year I've measured in terms of the average temperature for the whole year but we are talking of small differences 11.7 for 2020 compared with 11.6 for 2018. The maximum temperature was 36.1C  compared with 39.0 for 2019.</p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2020.JPG">
+      </a>
+    </div>
+</div>
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Average_Monthly_Temperature_C_with_minmax.JPG">
+      </a>
+    </div>
+</div>
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Sunshine_2020_vs_average.JPG">
+      </a>
+    </div>
+</div>
+
+<h3>Outage on December 31st <small>Ryzc, January 2nd 2021</small></h3>
+<a> There was an outage for a day when upgrade failed. A complete rebuild of the system was needed. We have a daily backup so no data was lost and it was simple to re-instate the control files.</a>
+
+<h3>Review of November <small>Ryzc, December 7th 2020</small></h3>
+<a> After the downpour in October the rain went down to below average again at 26.4 mm for December. The month was fairly mild with an average daily temperature of 9.1C and a sunshine level of 73 hours which just squeaks in as the highest sunshine level for a November that I've recorded. </a>
+iv>
+
+<h3>Weather Station Repair <small>Ryzc, November 22nd 2020</small></h3>
+<p> I'd been peering at the anemometer (spinny bit that measures the wind speed) and it looked like it needed a good gust of wind to start it rotating rather than the  mildest summer breeze that used to get it going. After 5 years of non-stop spinning the bearings had worn out. Prodata in Ely where I bought the original kit got a new bearing unit to me the next day and I have just fitted it with help from my neighbour David who gave much technical support and also helped with the ladder. There are some funny readings around 11:00 when we were testing the kit and the 6mm rain at the time are a result of jogging the rain gauge.</p>
+
+<h3>Revue of August <small>Ryzc, September 6th 2020</small></h3>
+<a> An above average amount of rain in August. The month got colder and wetter as it went on giving the lowest sunshine levels I've recorded. </a>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2020.JPG">
+      </a>
+    </div>
+</div>
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Daily_Temps_August_2020.JPG">
+      </a>
+    </div>
+</div>
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Sunshine_2020_vs_average.JPG">
+      </a>
+    </div>
+</div>
+
+<h3>System Outage <small>Ryzc, June 6th 2020</small></h3>
+<p>We had an outage between  03:20 on Sunday 21st of June and 11:20 on Monday 22nd of June. One again the downstairs ring main retired injured. Graham of Graham's Electricks (very highly recommended) tracked it down to a socket in the kitchen into which some water had got. New socket and we are back in business. Sorry for any inconvenience.</p>
+
+<h3>Another mystery downpour explained <small>Ryzc, June 18th 2020</small></h3>
+<p>As on 28/07/19 (see below) there was a mystery downpour. Not a flash flood but removing the blockage from the rain collector released a rush of rainwater blocked in the rain collector.It was given its annual wash and brush-up and should be good for another year.</p>
+
+<h3>A Perfect May? <small>Ryzc, June 3 2020</small></h3>
+<p>May was dry and sunny. The Met Office has announced that May 2020 was the sunniest month on record - not just the sunniest May but the sunniest of any month of the year. I recorded 347 hours of sunshine.<br></p>
+<p>Rain  was almost nonexistent in May, 1.6mm. The graph below shows the downward trend in 2020. We are now down over a month and a half of rain for the first five months of 2020 compared with the historic average. 
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2020.JPG">
+      </a>
+    </div>
+</div>
+<h3>Extreme Weather <small>Ryzc, March 10 2020</small></h3>
+<p>We have had some extreme weather in the last couple of months and I would like to highlight new highs in rainfall and wind.<br></p>
+
+<h4>Lots of Rain </h4>
+The Met Office confirmed that February 2020 was the highest on record. It wasn't a record for Royston (see the History page) but was well above the average for the last 45 years in Royston. If you look down this page to the December 2019 graph you will see that most of 2019 was below average but caught up with a big splash at the end of the year.</p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2020.JPG">
+      </a>
+    </div>
+</div>
+
+<h4>High winds </h4>
+<p>Besides getting repairs for my wind damaged fence I've been pondering the number of occasions we have had high wind gusts. Lately the wind has exceeded 30mph on many days and I commented about it to my son (the tech guru behind the Sun Hill weather station) who came up with the data I have summarised below. I normally show the weather data as a graph but in this instance I'm going to try with a data table so please bear with me.<br></p>
+<p>The table shows the number of days in each month from 2010 to 2020 where the gust wind speed exceeded 30mph. So the numbers highlighted in yellow show that the gust speed was high for 11 days in Feb 2020 and 10 days in March 2019 - the highest figures I have recorded in Sun Hill. The green highlights show the totals for the latest two years are two of the three highest.</p>
+<div class="row">
+     <div class="col-md-10">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Wind_gust_days_more_than_30mph_2010_20.jpg">
+      </a>
+    </div>
+</div>
+
+
+
+<h3>Review of the decade <small>Ryzc, January 2nd 2020</small></h3>
+<p>I've now been monitoring Royston weather for a decade, starting in February 2010. Below are some comments on the highs and lows of the decade.<br> </p>
+<p> June, July and August saw the highest temperatures of the decade with the 39.0 recorded in August being most likely the highest temperature ever measured in Royston.<br> </p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/max_temp_monthly_2010_19.JPG">
+      </a>
+    </div>
+</div>
+
+<p> In terms of total rain for the year 2019 was one of the lowest of the decade. An averagely average year has around 500mm of rain but if there is any kind of downpour, for example June 2015 with 153mm, then the year turns out at around 750mm <br> </p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Rainfall_annual_2010_19.JPG">
+      </a>
+    </div>
+</div>
+
+<p> Not strictly a review of the decade as I have only had the means to measure sunshine for four years, but I thought I would introduce some of this data. We've just finished December with the shortest day of the year and an average of 25 minutes sun per day. We can look forward to building up to July with 10hrs 39mins per day. <br> </p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Sunshine_monthly average_2016_19.JPG">
+      </a>
+    </div>
+</div>
+
+
+
+
+<h3>December Rain <small>Ryzc, January 2nd 2020</small></h3>
+<p>2019 ended in a big splash with a much higher than average December rainfall of 64mm and 15 rainy days<br> </p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Rainfall_monthly_average_2019.JPG">
+      </a>
+    </div>
+</div>
+
+<h3>System Outage <small>Ryzc, November 4th 2019</small></h3>
+<p>We had an outage between roughly 7pm on Friday 1st of November and 6pm on Sunday 3rd November. I only noticed it when I got back from a weekend away and wanted to see how much rain there had been while I was away. Those of you familiar with this blog will remember that I have an ongoing problem with an UPS (Uninteruptable Power Supply) which is supposed to protect the Raspberry Pi against a mains failure but yet again it is the UPS that has failed leaving the Pi dead. Plugging the Pi directly into the mains sorted the problem and the UPS is heading for the bin. Sorry for  any inconvenience. </p>
+
+<h3>Mystery downpour explained <small>Ryzc, July 28th 2019</small></h3>
+<p>On the 28th of July at around 8.30am there was a sudden downpour of 10.6mm of rain. Not a flash flood but removing the blockage from the rain collector released a rush of rainwater (see also November 29 last year below). During the dry spell dust had gathered and got baked solid in the rain measurer funnel. The collector was given its annual wash and brush-up and should be good for a while.</p>
+
+<h3>What is a Record Temperature? <small>Ryzc, July 26th 2019</small></h3>
+<p>I've been asked why is the temperature of 39.0C in Royston on July 25th not being considered for a national record when the reading of 38.7C from the Cambridge Botanical Gardens is being looked at as a record?</p>
+
+<p>The ratings are mainly to do with the siting of a station such as how high off the ground it is and whether there are trees or buildings nearby. Rain gauges are ideally sited 30cm from the ground, wind speed should be monitored 10m above the ground and instruments should have been calibrated within the last 10 years. These conditions give a measure of standardisation and comparability.</p>
+
+<p>The main reasons for including or excluding a weather station boil down to its location. If you look below on this page to my blog of September 25th 2017 where I talk about getting back data for Royston I mention that the Iceni station was a "proper" one in that it was contained in a Stevenson Screen and I show a picture. A number of criteria for judging weather stations can be found on the Met Office website <a href="http://wow.metoffice.gov.uk/support/siteratings"> Click here</a> </p>
+
+<p>I'm happy that my reading of 39.0C is a reasonably accurate measure of the temperature of my station located 10m off the ground and is comparable to previous measures taken in the last 10 years in the same location.</p>
+
+<h3> Record Royston Temperature <small>Ryzc, July 25th 2019</small></h3>
+<p>Hottest day of the year at 39.0C and a new record for Royston. The previous high that I can find reported for Royston on the old Iceni station is 36.4C on August 10th 2003<p>
+
+<h3> Review of June 2019 <small>Ryzc, July 1st 2019</small></h3>
+<h4> <strong>How Hot?</strong> </h4>
+<p>June had the hottest day of the year at 33.7C and was just short of the record breaking July 2018 figure of 33.9C <p>
+<h4> <strong>How much rain?</strong> </h4>
+<p>There was a lot of rain in June, 57.0mm, which is the higest amount since April 2018 but we are still low on the year. <br> </p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Rainfall_monthly_average_201906.JPG">
+      </a>
+    </div>
+</div>
+<br> <p>Cumulatively for the year we are still way below average.</p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Rainfall_monthly_cumulative_201906.JPG">
+      </a>
+    </div>
+</div>
+
+
+<h3> What's happening to the rain <small>Ryzc, May 9th 2019</small></h3>
+<p>After four months of very low rain we had almost as much rain on May 8th as in the whole of April. <br>
+The graph below shows that apart from March the first months in 2019 have been below average at a time of year when rainfall is at its lowest. However May seems to be making up for it.</p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Rainfall_monthly_average_1976_2019.JPG">
+      </a>
+    </div>
+</div>
+
+
+
+<h3> Royston Weather review 2018 <small>Ryzc, February 17th 2019</small></h3>
+<h4> <strong>Are we getting hotter?</strong> </h4>
+<p>Royston has been getting warmer over the last few years. <br>
+Data from the Sun Hill weather station shows that the average temperature since 2010 has shown an upward trend with 2018 being the hottest.</p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/2018_review_of_year_avg_yearly_temp.JPG">
+      </a>
+    </div>
+</div>
+
+<p>Globally the temperature is rising. The 2018 average global temperature was the 4th hottest since 1880, placing it behind 2016 2017 and 2015 
+<a href="https://www.theguardian.com/environment/2019/feb/06/global-temperatures-2018-record-climate-change-global-warming">The Guardian</a> </p>
+
+<p>For the UK I cannot find any UK ranking for the whole of 2018. The press speculated through the summer that 2018 may be the hottest summer ever but had to settle for 2018 was the joint hottest summer tying with 1976 2003 and 2006 since records began in 1910.
+<a href="https://www.bbc.co.uk/news/uk-45399134?intlink_from_url=https://www.bbc.co.uk/news/topics/clw2rl7ekd6t/uk-heatwave&link_location=live-reporting-story">BBC News</a> </p>
+<br>
+<h4> <strong>Is the temperature getting more extreme?</strong> </h4>
+<p>The maximum Royston temperature has been at a high level for the past six years whereas the minimum is more variable.</p>
+
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/2018_review_of_year_MinMax_temps.JPG">
+      </a>
+    </div>
+</div>
+
+
+<h4> <strong>Is Royston getting wetter?</strong> </h4>
+<p>Despite the record breaking 57 day drought during 2018 (see reports below) the whole year was very near the eleven year average of 123 days of rain in a year. </p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/2018_review_of_year_Days_of_rain.JPG">
+      </a>
+    </div>
+</div>
+
+<h4> <strong>How much rain?</strong> </h4>
+<p>Compared with the number of days of rain the amount of rain does vary more widely. 2018 was at the lower end of rainfall levels</p>
+<div class="row">
+     <div class="col-md-8">
+	 <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/2018_review_of_year_mm_of_rain.JPG">
+      </a>
+    </div>
+</div>
+
+<h4> <strong>How can I find out more? <br> Most of these graphs and observations have been derived from the History tab on the website. If you only use a mobile to look at the website you may not know it exists. To get the full detail from the site view from a PC or a tablet in landscape mode.</strong> </h4>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h3> Rain Gauge blockage cleared <small>Ryzc, November 29th 2018</small></h3>
+<p>Most of the rain shown on November 29th belongs to the 28th so the daily figures for those dates will be wrong but the week and month total will be correct. It looks like some very fine seeds blew in to the collector, past the grid which keeps the leaves out and in to the hole feeding the measuring cups</p>
+
+<h3> September Review - Average! <small>Ryzc, October 1st 2018</small></h3>
+<p>The mean temperature was in the middle of the range we would expect at 15.1C although the low temperature was lower than recent at 4.7C. Rain was average.</p>
+
+<h3> August Review - Back to Normal <small>Ryzc, September 2nd 2018</small></h3>
+<p>If you look at the History tab you will see that August was neaer to normal than July, although above average for temperature. 10 days of rain is about average for the month</p>
+
+<h3> A hot July <small>Ryzc, August 4th 2018</small></h3>
+<p>The graph below shows the average monthy temperatures in Royston since 1973 - incorporating Iceni data for 1973 to 2009. 
+July 2018 was one of the hottest in the last 45 years with an average temperature of 21.1C, the highest was 21.5C</p>
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/monthly_av_temp_2018_07.JPG">
+      </a>
+    </div>
+	</div>
+
+<h3>After 57 days ... RAIN <small>Ryzc, 27 July 2018</small></h3>
+<p>The drought since May 30th 2018, 57 days without rain in Royston has come to a dramatic end. At 17:05 there was a flash of lightning, a clap of thunder, a 30mph gust of wind and then hail and rain. 5.3mm in 5 minutes at which my weather station console announced that is is "Raining Cats and Dogs"  </p>
+
+<h3>Every day is a hotter Hottest day of the year. Four this week <small>Ryzc, 27 July 2018</small></h3>
+<p>Monday, Wednesday, Thursday and now Friday July 27th is the hottest day of the year at 33.9C. This is also the hottest temperature I've recorded on my weather station </p>
+
+<h3>Slight problem with the website <small>Ryzc, 25 July 2018</small></h3>
+<p>The eagle eyed of you weather watchers will have noticed that over the past few months the website has occasionally been a bit hesitant to load. This was because of problems in transmitting the web page updates from the Raspberry Pi which does all the hard work, to my website. The update happens every five minutes but lately the update has taken longer than five minutes, tripping up the next update which was trying to start. This effectively bunged up the works. The solution was to upgrade the hosting package where the site is kept. Unfortunately this went slightly awry (as upgrades are known to do) and the Pi was unable to transmit anything at all to the website. After a lot of head scratching, manual reading and support calls the typing error that caused the problem was spotted and corrected. Fingers crossed we are now OK. Apologies for any inconvenience caused at this crucial time of drought and high temperatures.</p>
+
+<h3>Hottest day of the Year <small>Ryzc, 26 June 2018</small></h3>
+<p>After two months of 29.9C we have finally hit 30.0C on June 26th. June is the hottest month with an average temperature of 17.0C  </p>
+
+<h3>May's weather?  <small>Ryzc, 4 June 2018</small></h3>
+<p>  WARM.The average temperature for May was 14.3 nudging on the hottest for 45 years. You can see the numbers on the History page. </p>
+<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/monthly_av_temp_2018_05.JPG">
+      </a>
+    </div>
+	</div>
+<p>  SUNNY.From the limited sunshine data I have May was bright - certainly better a lot than April. You can see the numbers on the History page. </p>
+
+<h3>Hottest May Bank Holiday  <small>Ryzc, 7 May 2018</small></h3>
+<p> In line with other places in Britain we have had a scorching bank holiday with a maximum temperature of 29.6C </p>
+
+<h3>How has the weather been so far this year?  <small>Ryzc, 7 May 2018</small></h3>
+<p>  DARK. As the graph shows there were 70 fewer sunshine hours in April this year than last year. You can see the numbers on the History page. </p>
+<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/sunshine_hours.JPG">
+      </a>
+    </div>
+	</div>
+<p> WET. THe graph below shows that for Jan to Apr there were 58 days when it rained - the highest I've recorded. That works out at rain every other day. You can see the numbers on the History page.</p>
+<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/rain_days_jan_to_apr.JPG">
+      </a>
+    </div>
+	</div>
+
+
+<h3>Update: How do we measure snow?  <small>Ryzc, 4 March 2018</small></h3>
+<p>The 4.4mm of rain measured on March 3rd was the snow from this week melting </p>
+
+<h3>How do we measure snow?  <small>Ryzc, February 28 2018</small></h3>
+<p>The short answer is When it's melted. There are attachments that will keep the rain collector warm and melt the snow as it falls. These cost $200+ and need a mains cable out to the weather station. So snow in our system is collected untill it thaws and measured as it melts, so there might be a day or two delay</p>
+
+<h3>Getting colder  <small>Ryzc, February 23 2018</small></h3>
+<p>Today - Feb 23 - we have had the coldest night at -3.0C since January 2016 </p>
+<p>See item below to look at more weather extremes </p>
+
+<h3>How to find Highest and Lowest values <small>Ryzc, January 14th 2018</small></h3>
+<p>Go to the "Stats" tab to see Highs and Lows for today, this week this month and this year </p>
+<p>Go to the "History" tab to see values for individual months since the Sun Hill Weather Station started</p>
+
+<h3> Starting to get brighter <small>Ryzc, January 14th 2018</small></h3>
+<p>Since I wrote on the 14th we have had sun for 10 of the 14 days up to today. Last December there were only 12 minutes of sun in Moscow. </p>
+
+<h3> Not much sun at this time of year <small>Ryzc, January 14th 2018</small></h3>
+<p>Buried at the bottom of the pages that make up 'The Weather' tab (Last 24 hours, This week, This Month, This Year) are measures of how much sunshine we've had. I'm looking at the graph at the bottom of the 'Last 24 hours' page and it confirms that there has been no sunshine at all today (14 Jan 2018). On the 'This week' page you can see that there has been only two hours of sunshine in the last week, most of it on January 7th. The 'This month' page shows that there have been fourteen days in the last month with no sunshine. So it has officially been gloomy.</p>
+
+<h3> Review of 2017 <small>Ryzc, January 4th 2018</small></h3>
+<p>The graph below shows the average monthy temperatures in Royston since 1973 - incorporating Iceni data for 1973 to 2009 - see article below.
+In the first half of 2017 we had average temperatures for three of the months verging on the highest for 43 years. September was on the cold side but October was warm.</p>
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/monthly_av_temp_2017.JPG">
+      </a>
+    </div>
+	</div>
+
+<p> Comparing monthly rainfall with average shows that April had exceptionally low rain and the autumn was also a bit lower. The annual total was 498mm compared with an average over the years of 590mm. </p>
+<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_rain_2017.JPG">
+      </a>
+    </div>
+	</div>
+
+<h3>Historic weather data from the Royston (Iceni) Weather Station  <small>Ryzc, September 25th 2017</small></h3>
+<p>For a number of years weather data was collected just outside Royston using a "proper" weatherstation - a "Stephenson screen", a box with louvred panels on legs, in an open area. Data was collected and displayed from May 1972 to July 2013. The information was displayed in graphical and numerical form and is still available on the internet at <a href="http://www.roystonweather.net">Royston Iceni Site</a>
+ I have added this data to the analysis of monthly average temperatures in the above article </p>
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/royston_iceni_screen2.jpg">
+      </a>
+    </div>
+	</div>
+
+<h3>More rain gauge problems <small>Ryzc, August 11th 2017</small></h3>
+<p>It seems that the rain collector gets blocked quite easily - 5 months since the last stoppage it has happened again. The drip feed showed again - like the image under the March 1 entry below. Then a total stoppage just before one of the wettest days this year, August 9th. I was away so could only fix it on August 10 - poke a narrow wooden skewer into the exit hole and all is let loose so the 18.2mm showing on Aug 10 really belongs in Aug 9. The week and month total will be correct. The manual says clean the collector several times a year so I'm planning every 4 months. Watch this space</p>
+
+<h3>No Sun Hill Weather Data <small>Ryzc, June 19th 2017</small></h3>
+<p>Apologies to Sun Hill weather data followers for the outage between 02:05 on Saturday June  17th  to 18:40 on Sunday June 18th. This was due to a hot and bothered router (see next item on record temperature) deciding that an internet connection was just too much trouble. When I returned on the Sunday night the usual turn it off and on again did the trick. A friend is now on standby to repeat this technical task should it happen again whilst I am away. </p>
+
+<h3>Record June Temperature  <small>Ryzc, June 19th 2017</small></h3>
+<p> Whilst I only have 8 years of Sun Hill data June 18 was a record high for June of 32.8C - see the History tab. The month is also shaping up to be the highest average temperature as was May 2017. The UV factor topped 8 over the weekend - see below for an explanation of the implications of this high value</p>
+
+<h3>Occam's Razor <small>Ryzc, March 1st 2017</small></h3>
+<p>William of Ockham, a Franciscan friar who studied logic in the 14th century, is known for principle called Occam's razor: If there are several proposed explanations for an occurrence the simplest one is usually the best.</p>
+<p></p>
+<p>What has this got to do with weather stations? Eagle eyed followers of the Sun Hill Weather Station have commented on the rainfall pattern pictured below.</p>
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/daily_rain_funnies.jpg">
+      </a>
+    </div>
+	</div>
+<p>I came up with convoluted explanations to do with fog, condensation and  melting ice. Last night it all came to a head when I was out running and the heavens opened. How much rain? I wondered. None said the station. But all night a steady drip of 0.2mm  the smallest measurable amount of rain. So this morning it was time for the overdue service of the station. The rain cone still had quite a lot of .2s of rain as the hole was blocked with a paste of roof tile dust which greatly constricted the water flow. After a wash and brush up and change of back-up battery we are back in business and waiting to see what happens with the next rain. So the simplest explanation, barely considered, proved to be the answer. And those that RTFM would know that a rain funnel clean is recommended every four months or so.</p>
+
+
+
+<h3>Is this a Record? <small>Ryzc, February 23rd 2017</small></h3>
+<p>There have been two weather records in four days - see below - Maybe rain will be next </p>
+
+<h3>Record breaking gust <small>Ryzc, February 23rd 2017</small></h3>
+<p> 13:46 We have just had a gust of 54mph which breaks the 2010 record of 43mph by a long way. Forecast for the area is gusting to 60mph all afternoon  - watch this website </p>
+
+<h3>Hottest February day <small>Ryzc, February 20th 2017</small></h3>
+<p>The temperature reached 16.9C on February 20th, the hottest February day in the Sun Hill database. Look at the History page on the website - <a href="http://www.dajda.net/history.html#">Average Monthly Values</a>  where a monthly figures are summarised  </p>
+
+<h3>Not a tornado but a good blast of wind <small>Ryzc, November 18th 2016</small></h3>
+<p> Yesterday there was a tornado in Wales with winds up to 94mph. Nothing like that here but we did have a quick gust of 38mph which is in the region of our greatest ever gust of 43mph - <a href="http://www.dajda.net/stats.html#">See Stats page</a> . The blast of wind was accompanied by a downpour. See "This week" or "This month" pages.</p>
+
+
+<h3>New Daylight features added <small>Ryzc, November 14th 2016</small></h3>
+<p>The hours of daylight information has been expanded to give an estimate of the length of twilight each day. Previously Sunrise and Sunset was given. Now First Light and Last Light are given to show the periods before sunrise and after sunset when light can be seen in the sky.</p>
+<p>Technically these are measures of Civil Twilight. Definitions of civil twilight and nautical twilight can be found at 
+<a href="https://www.timeanddate.com/astronomy/different-types-twilight.html">Time and Date</a> </p>
+
+<h3>Is it getting hotter in Royston? <small>Ryzc, November 14th 2016</small></h3>
+<p>It has just been on the news that 2016 is the hottest year on record. The Royston weather station has now been recording information for just short of seven years, so whilst I can't comment on global warming in Royston there have been some interesting variations.</p>
+<p>I quite often look at the History page on the website - <a href="http://www.dajda.net/history.html#">Average Monthly Values</a>  where a monthly summary is given for various measures. These are colour coded to show how they vary but to get a much better view of the variation a graph helps.</p>
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/Monthly_average_values.jpg">
+      </a>
+    </div>
+	</div>
+<p>The graph shows the average temperature for each month in 2016 plus the highest and lowest recorded for each month.</p>
+<p>May, August and September set new record monthly highs with June and July also near the top of the range.</p>
+<p>If you would like to see more of this type of commentary or have any suggestions for alternative presentations please get in touch by clicking here. 
+ <a href="mailto:general@dajda.net">Feedback</a>.</p> 
+
+<h3>Hours of Sunshine now being reported <small>Ryzc, February 14th 2016</small></h3>
+<p>On the week and month tabs, down near the bottom are now tables giving the hours of sunshine per day - thanks to Nick for adding the calculations to do this.</p>
+<p>Sunshine hours are calculated using this service: <a href="https://github.com/brewster76/util-archer/blob/master/user/radiationhours.py">radiationhours.py</a>.</p>
+
+<h3>How to interpret the new radiation measures from the Sun Hill weather station <small>Ryzc, February 14th 2016</small></h3>
+<h4> Radiation </h4>
+<p> The new Vantage Pro weather station reports radiation as (Watts per square metre). This is the amount of solar heat hitting the earth where the weather station is located. At Earths average distance from the Sun (about 150 million kilometres), the average intensity of solar energy reaching the top of the atmosphere directly facing the Sun is about 1360 watts per square meter.</p>
+
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/sunlight_angle.png">
+      </a>
+    </div>
+	</div>
+
+<p>Energy from sunlight is not spread evenly over Earth. One hemisphere is always dark, receiving no solar radiation at all. On the daylight side, only the point directly under the Sun receives full-intensity solar radiation. From the equator to the poles, the Suns rays meet Earth at smaller and smaller angles, and the light gets spread over larger and larger surface areas (red lines)</p>
+
+<h4>How do we know when it is sunny? </h4>
+<p>According to World Meteorological Office if solar radiation exceeds 120 Watts per square metre then it is deemed to be sunny. So if the graph shows more than 120 it is sunny in Royston.</p>
+
+<h4>Ultraviolet light (UV) </h4>
+<p>UV is the main component of light that gives you sunburn. The Vantage Pro reports an index value in line with the WHO guidance on sun protection.</p>
+
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/WHO_uvcodes2.jpg">
+      </a>
+    </div>
+	</div>
+
+
+
+<h3>Backdata cleaned <small>Ryzc, February 10th 2016</small></h3>
+<p>The rain data that was spuriously generated by the old weather station has now been removed.</p>
+
+<h3>New weather station in use <small>Ryzc, January 27th 2016</small></h3>
+<p>The new Davis Vantage Pro 2 has now been erected into its long term home and is now contributing data to this site. Solar radiation and UV strength is now being reported although this will take a bit of time to build up. When I get a minute some of the test data from the start of the year will be transferred.<p>
+
+	<div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/VP2_mounted.jpg">
+      </a>
+    </div>
+	</div>
+	
+<h3>New Weather Station! <small>Ryzc, December 17th 2015</small></h3> 
+<p>Santa came early this year with a new weather station. It's a Davis Vantage Pro 2 Plus  the plus bit indicating that it has got two more sensors to measure solar radiation (sunshine) and UV (ultraviolet)</p>
+<p>The kit has a more rugged and accurate rain gauge but the real selling point is that the anemometer can be erected at a distance from the rest of the sensors. The pictures below show "what's in the box" and the high tech testbed installation. </p>
+<p> With the anemometer distant from the rain gauge I should not get the spurious rain readings mentioned in news below.</p>
+<p> If you click here <a href="http://www.dajda.net/VP2Plus/index.html">Station under test</a> you can see readings from the new unit. Rain, temperature, humidity, solar and UV should be pretty accurate but the wind readings will be very low in its sheltered conditions. I plan to erect the new station in the new year when I can round up sufficient ladder holders and climbers. </p>
+
+  <div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/VP2_Whats_in_the_box.jpg">
+      </a>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/testbench.jpg">
+      </a>
+    </div>
+  </div>
+  
+<h3>Raspberry Pi has moved <small>Ryzc, November 24 2015</small></h3> 
+<p>Not very far - Just upstairs. You may have been following the toaster/UPS story below. There is a problem with my downstairs electrical ring main which occasionally trips the circuit board cutting off the power to downstairs and in particular to the Raspberry Pi. This came to a head in September 2015 when the power dropped off when I was away on holiday and the Pi was down until I got back to find that the Pi had got its memory corrupted and had to be rebuilt. Various items have been blamed for the electricity failure including the toaster, kettle and table lamp but all plead not guilty. Many electrician hours have been spent in testing everything and head scratching but no fault has ever been found. So I decided to move the Pi upstairs onto a different circuit. Well not so much move it as buy a new one with sufficient USB ports to add a wi-fi dongle as the existing one is cabled to the router next to it. I now have a latest model Pi with wi-fi dongle and 8GB memory stick which acts as data backup. I've just plucked up courage today to turn off the old Pi and move the data upstairs to the new one. So far so good ...... </p>
+
+<h3>Rain Data Corrected <small>Ryzc, November 23 2015</small></h3> 
+<p>Phantom rain for November 15 and 17 has been removed. Management is looking for a less shaky mounting pole</p>
+
+<h3>Rain Data Alert 17 Nov 2015! <small>Ryzc, November 18 2015</small></h3> 
+<p>The rain readings for November 17th are wrong. It looks like the very high winds we are having today are shaking the Davis unit violently, rattling the rain recording cup and making it look like an Ark will soon be needed. Head scratching going on. If the wind gusts are in the 30mph region have a glance at the humidity reading, if this is not 90%+ then the odds are the rain reading is wonky</p>
+
+
+<h3>Toaster wins hands down <small>Richie, February 8th 2015</small></h3> 
+<p>The batteries lasted 20 days before they went flat. A test of the UPS by pulling out the power lead crashed the Pi. We admit defeat and will try to get our money back</p>
+
+<h3>UPS News <small>Richie, January 20th 2015</small></h3> 
+<p>The supplier sent a replacement UPS.  The Pi skated through a toaster induced
+crash and also an investigation into using a plug mounted earth leakage trip
+(The main circuit board trips before the plug mounted one). How long will the
+batteries last?</p>
+
+<h3>Toaster fights back <small>Richie, December 11th 2014</small></h3>  <p>UPS
+was a dead loss - back-up AA batteries went flat within a week. After some
+to-ing and fro-ing the supplier is sending a replacement.  Watch this space</p>
+
+<h3>It's all visual <small>Nick, November 25th 2014</small></h3>
+<p><a href="http://weewx.com/">Weewx</a> + <a href="http://matplotlib.org/">matplotlib</a> = a great way for
+visualising all your weather archive data. I've written a few rough and ready python scripts for doing this 
+which you can find <a href="https://github.com/brewster76/util-archer/tree/master/graphs">on GitHub</a>.</p>   
+
+  <div class="row">
+    <div class="col-md-4">
+      <a href="https://raw.githubusercontent.com/brewster76/util-archer/master/graphs/examples/temp_polar.jpg" class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/thumbnail_temp_polar.jpg">
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="https://raw.githubusercontent.com/brewster76/util-archer/master/graphs/examples/temp_plots.jpg" class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/thumbnail_temp_plots.jpg">
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="https://raw.githubusercontent.com/brewster76/util-archer/master/graphs/examples/wind_dir_plots.jpg" class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/thumbnail_wind_dir_plots.jpg" alt="Generic placeholder thumbnail">
+      </a>
+    </div>
+  </div>
+
+<p>Click on the images to see the full size plots.</p>
+
+<h3>Pi 1-0 Toaster <small>Richie, November 12th 2014</small></h3> 
+<p>I finally got fed up with the battle with the toaster - see below - and
+decided to do something about it. The answer to my problems is (hopefully) an
+uninteruptable power supply and after some searching I found a UPS from a German Company. It is a circuit board which
+sits on top of the Pi and is connected to collection of AA batteries:</p>
+
+  <div class="row">
+    <div class="col-md-6">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/UPS-1024.jpg">
+      </a>
+    </div>
+  </div>
+
+<h3>Time Change Confusion <small>Richie, April 3rd 2014</small></h3>  <p>The
+spring time change confused the system. It didn't stop working but decided it
+liked the data for 2am Sunday March 30th so much that it would keep on
+publishing it. Guru Nak applied a dose of salts clearing the blockage and now
+all is well again</p> 
+
+<h3>Some minor twiddling with the graphs <small>Ricardo, March 14th
+2014</small></h3> <p>One of the graphs on this site has always annoyed me - the
+temperature one on the Year summary page. It has always shown the average
+temperature for each day of the year and I'm sometimes not sure what averages
+bring to the discussion. Did you know that men in the UK have on average 1.96
+legs. Anyway I've changed it to give the high and low temperature on each day.
+When I say "I've changed it" I mean I had a good hack and then called the Pi
+guru Nak. I wasn't helped by there being a typo in the manual and the fact that
+the # sign in Python means ignore this line whereas in html it means this is a sign. If you have any thoughts on the matter send me an email: <a href="mailto:general@dajda.net">general@dajda.net</a>.</p> 
+
+<h3>Warm Start to the year <small>Richie, January 3rd 2014</small></h3> <p>If
+you are reading this at the start of 2014 it looks like it was unseasonably warm
+on January 2nd. This was the day for annual maintenance  and a peer at the ISS
+(Integrated Sensor Suite or thing on the end of the pole on my roof). The rain
+readings have been looking low for the last  couple of months but nothing
+obviously wrong with the rain bucket. A bit of a wash and brush up has made it a
+bit more responsive. And the reason for the hot weather? -  An hour in my
+kitchen doing the clean-up. The Pi guru has been asked to edit the Pi weather
+database</p> 
+
+<h3>Toasters don't like the Pi <small>Richie, November 17th, 2013</small></h3>
+<p>My toaster took a dislike to something and blew a fuse - trouble is my
+Raspberry Pi is on the same circuit and lost power. Anyone know a good UPS for a
+Pi?</p> 
+
+<h3>We've made the local news <small>Richie, November 3rd, 2013</small></h3>
+<p>The highest windspeed measured by the weather station this year has been
+cited by the local press. It was 39 mph which hit Royston on October 28th at
+7:25 am.</p> 
+
+<p>Check it out on the Royston Crow website: <a
+href="http://www.royston-crow.co.uk/news/storm_st_jude_sees_royston_hit_by_winds_of_39mph_1_2941631">Storm
+St Jude sees Royston hit by winds of 39mph.</a></p>
+
+<p>And on the Weekly News site:
+<a href="http://www.cambridge-news.co.uk/Royston/St-Jude-storm-update-Travel-chaos-fallen-trees-and-serious-injuries-in-Melbourn-20131030144402.htm">
+St Jude storm update: Travel chaos, fallen trees and serious injuries in Melbourn.</a></p>
+
+<!-- Next blog post -->
+<h3>Weather Underground meet-up <small>Richie, October 15th, 2013</small></h3>
+<p>Yours truly was lucky enough to be invited to the first UK meet-up run by
+<a href="http://www.wunderground.com/">Weather Underground</a> last week.</p>
+<p>Having been bought by <a href="http://uk.weather.com/">The Weather Channel,</a>, 
+they were eager to meet some weather enthusiasts who contribute readings to their website to hear their views. 
+The meeting in London was the first stop in their trip, followed by Germany where they also have a large number of contributors. 
+They spoke of the mobile apps they are developing and the overhaul of their website</p> 
+
+<p>There was great interest from weather station owners in the use of the 
+<a href="http://www.raspberrypi.org/">Raspberry Pi</a> and 
+<a href="www.weewx.com">Weewx</a> to publish weather data.</p>
+
+<p>Check out the goodies they gave us.</p>
+
+
+  <div class="row">
+    <div class="col-md-4">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/WUTee-1024.jpg">
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/WUMug-1024.jpg">
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="photo">
+        <img loading="lazy" src="http://dajda.net/Rich/WUBrolly-1024.jpg">
+      </a>
+    </div>
+  </div>
+
+<!-- End of blog posts -->
+        </article></div>
+    </div>
+    <hr>
+    <footer>
+        <p>&copy; Ampelmann 2026</p>
+    </footer></div>
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="js/jquery.min.js?v=1798385596"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script src="js/bootstrap.bundle.min.js?v=1798385596"></script>
+<script src="js/units.js?v=1798385596"></script>
+<script src="js/echarts.min.js?v=1798385596"></script>
+<script src="js/luxon.min.js?v=1798385596"></script>
+<script src="js/gauges.js?v=1798385596"></script>
+<script src="js/site.js?v=1798385596"></script>
+<script src="js/lang.js?v=1798385596"></script>
+</body>
+</html>

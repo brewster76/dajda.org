@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The weather in Royston, Hertfordshire</title>
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/bootstrap-icons.min.css?v=1798385596" rel="stylesheet">
+    <link href="css/live.css?v=1798385596" rel="stylesheet">
+    <link href="css/weather.css?v=1798385596" rel="stylesheet">
+    <script type="text/javascript">
+    let locale = "en_GB";
+    let jsLocale = locale.replace("_", "-").split(".")[0];
+    function decodeHtml(html) {
+        var txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        return txt.value;
+    }
+    function setToolboxVisibility(chartDiv, show) {
+        try {
+            let chart = charts[chartDiv.id];
+            chart.setOption({
+                toolbox: { show: show }
+            });
+        } catch(e) {
+            //not ready
+        }
+    }
+    let updateFunctions = [];
+    </script>
+</head>
+<body>
+<nav class="navbar sticky-top navbar-expand bg-dark" data-bs-theme="dark">
+    <div class="container-fluid">
+        <div class="d-none d-md-inline"><a class="navbar-brand" href="['https://en.wikipedia.org/wiki/Royston', '_Hertfordshire']">Royston, Hertfordshire</a></div>
+        <div class="navbar-collapse">
+            <ul id="navbarList" class="navbar-nav nav-fill d-flex justify-content-center col-8 col-md-auto">
+                <li class="nav-item">
+                    <a id="indexHtml" class="nav-link" href="index.html" title="" >
+                    <i class="bi-speedometer fs-2 d-inline d-md-none" title="The Weather"></i>
+                    <span class="d-none d-md-inline">The Weather</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="statsHtml" class="nav-link" href="stats.html" title="" >
+                    <i class="bi-clipboard2-pulse fs-2 d-inline d-md-none" title="Stats"></i>
+                    <span class="d-none d-md-inline">Stats</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="historyHtml" class="nav-link" href="history.html" title="" >
+                    <i class="bi-clipboard2-data fs-2 d-inline d-md-none" title="History"></i>
+                    <span class="d-none d-md-inline">History</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="newsHtml" class="nav-link" href="news.html" title="" >
+                    <i class="bi-chat-left-text fs-2 d-inline d-md-none" title="News"></i>
+                    <span class="d-none d-md-inline">News</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a id="aboutHtml" class="nav-link active dropdown-toggle" href="#" title="" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                    <i class="bi-info-circle fs-2 d-inline d-md-none" title="About"></i>
+                    <span class="d-none d-md-inline">About</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li><a id="aboutsiteHtml" class="dropdown-item" href="about.html" title="">
+                      About this site
+                      </a></li>
+                      <li><a id="gaugespageHtml" class="dropdown-item" href="about_gauges.html" title="">
+                      Gauges
+                      </a></li>
+                      <li><a id="gpspageHtml" class="dropdown-item" href="about_gps.html" title="">
+                      GPS
+                      </a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="navbar-text d-none d-lg-inline ms-auto">Last update <span id="lastUpdate">27 Dec 2026 14:35</span></div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid">
+    <div class="row">
+<div id="gaugePanel" class="col-md-6 col-lg-5 col-xl-4 col-xxl-3 d-md-block d-none">
+    <div class="row">
+        <div class="col-12 text-center">
+            <h1 class="currentConditions">Current Conditions</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outTempGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="barometerGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windDirGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="outHumidityGauge" class="gauge"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windSpeedGauge" class="gauge"></div>
+        </div>
+        <div class="col-6 d-flex justify-content-center">
+            <div id="windGustGauge" class="gauge"></div>
+        </div>
+    </div>
+    <!-- Station info -->
+    <div class="row mx-1">
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunrise fs-4" title="Sunrise"></i></div>
+    <div class="col-4"><div class="infoLabel">First light</div><span id="stationInfoFirstLight">07:26</span></div>
+    <div class="col-6"><div class="infoLabel">Sunrise</div><span id="stationInfoSunRise">08:07</span></div>
+</div>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2"><i class="bi-sunset fs-4" title="Sunset"></i></div>
+    <div class="col-4"><div class="infoLabel">Sunset</div><span id="stationInfoSunSet">15:54</span></div>
+    <div class="col-6"><div class="infoLabel">Last light</div><span id="stationInfoLastLight">16:36</span></div>
+</div>
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoFirstLight"), reportData.stationInfo.firstLight);
+        setInnerHTML(document.getElementById("stationInfoSunRise"), reportData.stationInfo.sunrise);
+        setInnerHTML(document.getElementById("stationInfoSunSet"), reportData.stationInfo.sunset);
+        setInnerHTML(document.getElementById("stationInfoLastLight"), reportData.stationInfo.lastLight);
+    }
+);
+</script>
+<div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-cloud-rain fs-4" title="Rainfall"></i>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Today</div>
+        <div class="text-nowrap"><span id="stationInfoDayRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">24h</div>
+        <div class="text-nowrap"><span id="stationInfo24hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-2">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Week</div>
+        <div class="text-nowrap"><span id="stationInfoWeekRain">0.0 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">72h</div>
+        <div class="text-nowrap"><span id="stationInfo72hrain">3.8 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Month</div>
+        <div class="text-nowrap"><span id="stationInfoMonthRain">51.6 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">30 days</div>
+        <div class="text-nowrap"><span id="stationInfo30dayRain">58.2 mm</span></div>
+    </div>
+    <div class="col-3">
+        <div class="text-nowrap fw-bold stationInfoRainHeader">Year</div>
+        <div class="text-nowrap"><span id="stationInfoYearRain">480.4 mm</span></div>
+        <div class="text-nowrap fw-bold stationInfoRainHeader mt-2">365 days</div>
+        <div class="text-nowrap"><span id="stationInfo365DayRain">480.6 mm</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoDayRain"), reportData.stationInfo.dayRain);
+        setInnerHTML(document.getElementById("stationInfoWeekRain"), reportData.stationInfo.weekRain);
+        setInnerHTML(document.getElementById("stationInfoMonthRain"), reportData.stationInfo.monthRain);
+        setInnerHTML(document.getElementById("stationInfoYearRain"), reportData.stationInfo.yearRain);
+        setInnerHTML(document.getElementById("stationInfo24hrain"), reportData.stationInfo["24hRain"]);
+        setInnerHTML(document.getElementById("stationInfo72hrain"), reportData.stationInfo["72hRain"]);
+        setInnerHTML(document.getElementById("stationInfo30dayRain"), reportData.stationInfo["30dRain"]);
+        setInnerHTML(document.getElementById("stationInfo365DayRain"), reportData.stationInfo["365dRain"]);
+    }
+);
+</script><div class="row d-flex align-items-center stationInfo my-1">
+    <div class="col-2">
+        <i class="bi-clock-history fs-4" title="Uptime"></i>
+    </div>
+    <div class="col-10">
+        <div class="infoLabel">Uptime</div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Station</span><span id="stationInfoStationUptime">0 days, 0 hours, 0 minutes</span></div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Server</span><span id="stationInfoServerUptime">0 days, 0 hours, 1 minute</span></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+updateFunctions.push(
+    function(reportData) {
+        setInnerHTML(document.getElementById("stationInfoStationUptime"), reportData.stationInfo.stationUptime);
+        setInnerHTML(document.getElementById("stationInfoServerUptime"), reportData.stationInfo.stationOSUptime);
+    }
+);
+</script>    </div>
+</div>
+        <div id="mainPanel" class="col-md-6 col-lg-7 col-xl-8 col-xxl-9 mt-1"><article class="prose">
+
+
+<!-- About content goes here-->
+
+
+          <h2>How it's done</h2>
+<p>This website summarises weather data logged by a Davis Vantage Pro weather station which is downloaded to a
+<a href="http://www.raspberrypi.org/">Raspberry Pi</a> credit card sized computer. This is an awesome and very cheap piece 
+of hardware and no household should be without one!</p>
+
+<p>Communication between the Pi and the weather station is handled by the very polished and highly customisable <A href="http://weewx.com">Weewx</a>
+software (version 5.6.0). Weewx downloads a data record from the weatherstation every 5 minutes and stores it in a database on the Pi. 
+It also creates all the graphs and webpages which are uploaded to the website every 5 minutes, and also to 
+<a href="http://www.wunderground.com/weatherstation/WXDailyHistory.asp?ID=IHERTFOR10">Weather Underground</a>.</p>
+
+<p>This website uses a custom skin which uses <a href="http://twitter.github.io/bootstrap/">Bootstrap</a> to deal with most
+of the layout and presentation. The gauges and the history tables are generated by Python scripts which hook 
+into Weewx.</p>
+
+<p>The code for gauge rendering (gaugeengine.py) and history table generation (historygenerator.py)
+can be found on github: <a href="https://github.com/brewster76/fuzzy-archer">github.com/brewster76/fuzzy-archer</a></p>
+
+<h3>Download this theme <small>v3.0</small></h3>
+<p>You can install this using the Weewx extension installer. Download the extension somewhere onto your system: 
+<a href="https://github.com/brewster76/fuzzy-archer/archive/refs/tags/v3.0.tar.gz">v3.0.tar.gz</a></p>
+
+<dl>
+  <dt>If you have installed weewx yourself:</dt>
+  <dd>
+
+<pre>cd /home/weewx [or where your base install is]
+bin/wee_extension --install=[wherever you've put the .tar.gz archive]</pre>
+
+  </dd>
+
+  <dt>If you have used the Debian installer:</dt>
+  <dd><pre>sudo wee_extension --install=[wherever you've put the .tar.gz archive]</pre>
+  </dd>
+</dl>
+
+<ul>
+  <li>
+You can specifiy a different language in the <code>[Language]</code> section in
+    <code>skins/Bootstrap/skin.conf</code> and <code>skins/Images/skin.conf</code>.</p>
+  </li>
+
+  <li>Web content is stored in public_html/Bootstrap.</li>
+
+  <li>Set the page title and footer through the <code>[BootstrapLabels]</code> section in
+    <code>skins/Bootstrap/skin.conf</code>.</li>
+</ul>
+
+
+<h3>Other sites</h3>
+
+<p>Check out these sites which use the customizations:</p>
+
+<table class="table table-hover">
+<tbody>
+
+<tr>
+  <td>Spain, Algarra</td>
+  <td><a href="http://www.algarra.org/meteo">www.algarra.org/meteo</a></td>
+</tr>
+
+<tr>
+  <td>Spain, Alicante</td>
+  <td><a href="http://www.ecosprog.com/weather">www.ecosprog.com/weather</a></td>
+</tr>
+
+<!--   <tr>
+  <td>Suriname</td>
+  <td><a href="http://www.lucdesign.nl/data/weewx/Bootstrap/index.html">www.lucdesign.nl/data/weewx/Bootstrap/index.html</a></td>
+</tr>  
+-->
+
+</tbody>
+</table>
+
+<p>We'd love to hear from you if you are finding the skin useful! Drop us an <a href="mailto:general@dajda.net">email</a> and
+we'll add you to the list.</p>
+
+<h3>Help and Support</h3>
+
+<p>You can join the discussion at <a href="https://github.com/brewster76/fuzzy-archer/discussions">GitHub discussion Forum</a>.</p>
+
+<p>For bug fixes or feature requests, check out the <a href="https://github.com/brewster76/fuzzy-archer/issues">GitHub Issues</a> area.</p>
+
+<p>You can also contact me directly at <a href="mailto:general@dajda.net">general@dajda.net</a></p>
+        </article></div>
+    </div>
+    <hr>
+    <footer>
+        <p>&copy; Ampelmann 2026</p>
+    </footer></div>
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="js/jquery.min.js?v=1798385596"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script src="js/bootstrap.bundle.min.js?v=1798385596"></script>
+<script src="js/units.js?v=1798385596"></script>
+<script src="js/echarts.min.js?v=1798385596"></script>
+<script src="js/luxon.min.js?v=1798385596"></script>
+<script src="js/gauges.js?v=1798385596"></script>
+<script src="js/site.js?v=1798385596"></script>
+<script src="js/lang.js?v=1798385596"></script>
+</body>
+</html>
