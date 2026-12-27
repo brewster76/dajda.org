@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>The weather in Royston, Hertfordshire</title>
     <!-- Bootstrap -->
-    <link href="css/bootstrap.min.css?v=1798386348" rel="stylesheet">
-    <link href="css/bootstrap-icons.min.css?v=1798386348" rel="stylesheet">
-    <link href="css/live.css?v=1798386348" rel="stylesheet">
-    <link href="css/weather.css?v=1798386348" rel="stylesheet">
+    <link href="css/bootstrap.min.css?v=1798387253" rel="stylesheet">
+    <link href="css/bootstrap-icons.min.css?v=1798387253" rel="stylesheet">
+    <link href="css/live.css?v=1798387253" rel="stylesheet">
+    <link href="css/weather.css?v=1798387253" rel="stylesheet">
     <script type="text/javascript">
     let locale = "en_GB";
     let jsLocale = locale.replace("_", "-").split(".")[0];
@@ -179,7 +179,7 @@ updateFunctions.push(
     <div class="col-10">
         <div class="infoLabel">Uptime</div>
         <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Station</span><span id="stationInfoStationUptime">0 days, 0 hours, 0 minutes</span></div>
-        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Server</span><span id="stationInfoServerUptime">0 days, 0 hours, 10 minutes</span></div>
+        <div class="d-flex text-nowrap"><span class="infoLabel" style="width:4em">Server</span><span id="stationInfoServerUptime">0 days, 0 hours, 5 minutes</span></div>
     </div>
 </div>
 
@@ -196,8 +196,7 @@ updateFunctions.push(
         <div id="mainPanel" class="col-md-6 col-lg-7 col-xl-8 col-xxl-9 mt-1">
 <section id="menu"></section>
 <p id="graphMenu" class="my-1 mt-md-0">
-    <a class="btn btn-light primaryLight" href="index.html">Live</a>
-    <a class="btn btn-light primaryLight" href="day.html">24 Hours</a>
+    <a class="btn btn-light primaryLight" href="index.html">Live 24h</a>
     <a class="btn btn-light primaryLight" href="week.html">Week</a>
     <a class="btn btn-primary primaryLive" href="#">Month</a>
     <a class="btn btn-light primaryLight" href="year.html">Year</a>
@@ -216,170 +215,8 @@ updateFunctions.push(
       }
     }
 </script>
-            <div class="row" id="modalRow">
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthtempchillModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthtempchill.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthtempchill.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthtempchillModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthbarometerModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthbarometer.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthbarometer.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthbarometerModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthrainModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthrain.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthrain.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthrainModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthhumidityModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthhumidity.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthhumidity.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthhumidityModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthwindModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthwind.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthwind.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthwindModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthwinddirModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthwinddir.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthwinddir.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthwinddirModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthradiationModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthradiation.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthradiation.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthradiationModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthUVModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthUV.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthUV.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthUVModal" style="cursor: pointer;">
-                    </div>
-                    <div class="chart">
-                        <div class="modal fade" id="large-monthsunshineModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog" style="max-width: 900px">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <img src="large-monthsunshine.png" alt="" class="mw-100">
-                                    </div>
-                                    <div class="modal-footer"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <img src="monthsunshine.png" alt="" title="Click to enlarge" class="mw-100"
-                             data-bs-toggle="modal" data-bs-target="#large-monthsunshineModal" style="cursor: pointer;">
-                    </div>
-            </div>
+            <p class="chartHint" id="chartHint" hidden><span>Drag across a chart to zoom in.</span> <button type="button" class="btn btn-sm primaryLight" id="resetZoom" hidden>Show whole month</button></p>
+            <div class="row" id="periodCharts" data-source="monthData.json"><noscript>The charts need JavaScript.</noscript></div>
         </div>
     </div>
     <hr>
@@ -387,14 +224,15 @@ updateFunctions.push(
         <p>&copy; Ampelmann 2026</p>
     </footer></div>
 <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-<script src="js/jquery.min.js?v=1798386348"></script>
+<script src="js/jquery.min.js?v=1798387253"></script>
 <!-- Include all compiled plugins (below), or include individual files as needed -->
-<script src="js/bootstrap.bundle.min.js?v=1798386348"></script>
-<script src="js/units.js?v=1798386348"></script>
-<script src="js/echarts.min.js?v=1798386348"></script>
-<script src="js/luxon.min.js?v=1798386348"></script>
-<script src="js/gauges.js?v=1798386348"></script>
-<script src="js/site.js?v=1798386348"></script>
-<script src="js/lang.js?v=1798386348"></script>
+<script src="js/bootstrap.bundle.min.js?v=1798387253"></script>
+<script src="js/units.js?v=1798387253"></script>
+<script src="js/echarts.min.js?v=1798387253"></script>
+<script src="js/luxon.min.js?v=1798387253"></script>
+<script src="js/gauges.js?v=1798387253"></script>
+<script src="js/site.js?v=1798387253"></script>
+<script src="js/lang.js?v=1798387253"></script>
+<script src="js/periodcharts.js?v=1798387253"></script>
 </body>
 </html>
