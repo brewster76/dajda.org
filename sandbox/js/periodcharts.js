@@ -70,10 +70,9 @@
         return value > 0 && value < 1 ? "under 1%" : Math.round(value) + "%";
     }
 
-    function cardTitle(title, subtitle) {
+    function cardTitle(title) {
         return {
-            text: title, subtext: subtitle, left: "center", top: 2, itemGap: 4,
-            textStyle: { fontSize: 12, fontWeight: "normal", color: INK }, subtextStyle: { fontSize: 11, color: MUTED }
+            text: title, left: "center", top: 4, textStyle: { fontSize: 12, fontWeight: "normal", color: INK }
         };
     }
 
@@ -85,13 +84,12 @@
         return {
             textStyle: { fontSize: 10 },
             color: BLUES,
-            title: cardTitle("Where the wind came from, past " + (days > 100 ? days / 7 + " weeks" : days + " days"),
-                "Most often " + COMPASS[totals.indexOf(Math.max(...totals))] + ", calm " + percent(chart.calm) + " of the time"),
+            title: cardTitle("Where the wind came from, past " + (days > 100 ? days / 7 + " weeks" : days + " days")),
             legend: {
                 left: "center", bottom: 6, itemWidth: 12, itemHeight: 10, itemGap: 9, icon: "roundRect", selectedMode: false, data: bands,
                 formatter: (name) => name === bands[bands.length - 1] ? name : name.replace(" " + chart.unit, "")
             },
-            polar: { center: ["50%", "53%"], radius: "66%" },
+            polar: { center: ["50%", "51%"], radius: "70%" },
             // Turned by half a spoke, so that north points straight up
             angleAxis: {
                 type: "category", data: COMPASS, startAngle: 90 + 360 / 32, axisTick: { show: false }, axisLine: { lineStyle: { color: LINE } },
@@ -122,8 +120,8 @@
         const longNames = month({ month: "long", year: "numeric" });
         return {
             textStyle: { fontSize: 10 },
-            title: cardTitle("Where the wind came from, by month", "Darker means more often"),
-            grid: { left: 36, right: 16, top: 52, bottom: 62 },
+            title: cardTitle("Where the wind came from, by month"),
+            grid: { left: 36, right: 16, top: 40, bottom: 62 },
             // Rows run from north at the top, clockwise
             xAxis: { type: "category", data: month({ month: "short" }).map((name) => name.slice(0, 3)), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { interval: 0, color: INK, fontSize: 10 } },
             yAxis: { type: "category", data: POINTS.map((_, i) => COMPASS[2 * i]), inverse: true, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: INK, fontSize: 11 } },
