@@ -31,6 +31,7 @@ td.month, td.head, td.year, td.noaa, th.month, th.head, th.year, th.noaa { paddi
 /* The first column stays in view when a wide table scrolls sideways. js/history.js keeps the heading row in view. */
 .historyTable tr > :first-child:not([colspan]) { position:sticky; left:0; z-index:1; background:var(--card); }
 .historyTable.scrolledRight tr > :first-child:not([colspan]) { box-shadow:2px 0 4px rgba(31,45,58,.18); }
+.historyScroll, .stuckHeader { max-width:695px; }
 .stuckHeader { position:sticky; z-index:2; height:0; visibility:hidden; }
 .stuckHeader > div { overflow:hidden; box-shadow:0 2px 4px rgba(31,45,58,.18); }
 .stuckHeader table { table-layout:fixed; margin:0; }
