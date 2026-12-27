@@ -244,6 +244,11 @@ function getChartOption(seriesConfigs) {
             yAxisItem.max = 360;
             yAxisItem.minInterval = 90;
             yAxisItem.maxInterval = 90;
+            yAxisItem.name = "";
+            yAxisItem.axisLabel = {
+                fontSize: 11,
+                formatter: (value) => ["N", "E", "S", "W"][value / 90 % 4]
+            };
         }
         yAxis.push(yAxisItem);
     }
